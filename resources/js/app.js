@@ -655,7 +655,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 // Wit label met rode stip: leesbaar op elke kernkleur
                 const label = document.createElement('span');
-                label.className = 'inline-flex items-center gap-1 max-w-full rounded-full bg-white py-0.5 pl-1.5 pr-2 shadow-sm cursor-pointer hover:bg-gray-100';
+                label.className = 'inline-flex items-center gap-1 max-w-full rounded-full bg-white py-0.5 px-[5px] shadow-sm cursor-pointer hover:bg-gray-100';
                 label.style.color = '#111827';
                 label.style.fontSize = '11px';
                 label.style.lineHeight = '14px';
