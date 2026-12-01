@@ -185,6 +185,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const calendar = new Calendar(calendarEl, {
         plugins: [dayGridPlugin, interactionPlugin],
         initialView: 'dayGridMonth',
+        // Kalender groeit mee met de inhoud: een weekrij wordt alleen hoger als de orders dat vragen
+        height: 'auto',
         editable: true,
         eventDurationEditable: false,
         droppable: true,

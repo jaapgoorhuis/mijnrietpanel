@@ -121,3 +121,9 @@ input[type="number"] {
 /* Voor de dagcellen in maandweergave */
 
 
+
+/* Basishoogte van een dag in de planning: ruimte voor één order met label.
+   Staat er meer op een dag, dan groeit alleen die weekrij mee. */
+.fc .fc-daygrid-body .fc-daygrid-day-frame {
+    min-height: 100px;
+}
