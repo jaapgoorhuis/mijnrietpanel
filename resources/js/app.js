@@ -646,44 +646,36 @@ document.addEventListener('DOMContentLoaded', () => {
             info.el.style.border = borderStyle;
             info.el.style.borderRadius = '4px';
 
-            // --- Waarschuwingsicoon: order staat gepland maar is nog niet bevestigd ---
+            // --- Label: order staat gepland maar is nog niet bevestigd ---
             if (info.event.extendedProps?.is_confirmed === false) {
                 const orderId = info.event.extendedProps?.order_id;
 
-                const wrapper = document.createElement('span');
-                wrapper.className = 'group';
-                wrapper.style.position = 'absolute';
-                wrapper.style.top = '3px';
-                wrapper.style.right = '3px';
-                wrapper.style.zIndex = '10';
+                const wrapper = document.createElement('div');
+                wrapper.className = 'group relative mt-1 px-1 pb-1';
 
-                // Wit rondje met rode rand en icoon, zodat het op elke kernkleur zichtbaar blijft
-                const badge = document.createElement('span');
-                Object.assign(badge.style, {
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    width: '22px',
-                    height: '22px',
+                // Wit label met rode stip: leesbaar op elke kernkleur
+                const label = document.createElement('span');
+                label.className = 'inline-flex items-center gap-1 max-w-full rounded-full bg-white py-0.5 pl-1.5 pr-2 shadow-sm cursor-pointer hover:bg-gray-100';
+                label.style.color = '#111827';
+                label.style.fontSize = '11px';
+                label.style.lineHeight = '14px';
+
+                const dot = document.createElement('span');
+                Object.assign(dot.style, {
+                    width: '7px',
+                    height: '7px',
+                    flexShrink: '0',
                     borderRadius: '9999px',
-                    background: '#ffffff',
-                    border: '2px solid #dc2626',
-                    boxShadow: '0 1px 4px rgba(0,0,0,0.45)',
-                    cursor: 'pointer'
+                    background: '#dc2626'
                 });
 
-                const icon = document.createElement('i');
-                icon.className = 'fa-solid fa-exclamation';
-                icon.style.color = '#dc2626';
-                icon.style.fontSize = '13px';
-                badge.appendChild(icon);
+                const text = document.createElement('span');
+                text.className = 'truncate';
+                text.textContent = 'Niet bevestigd';
 
-                // Ruimte vrijhouden zodat de titel niet onder het icoon doorloopt
-                const main = info.el.querySelector('.fc-event-main') || info.el;
-                main.style.paddingRight = '28px';
-                info.el.style.minHeight = '30px';
+                label.append(dot, text);
 
-                badge.addEventListener('click', (e) => {
+                label.addEventListener('click', (e) => {
                     e.stopPropagation();
                     e.preventDefault();
                     if (orderId) {
@@ -692,14 +684,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
 
                 const tip = document.createElement('div');
-                tip.className = 'absolute right-0 top-full mt-1 w-48 bg-gray-700 text-white text-xs p-2 rounded shadow-lg opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity duration-200 z-50';
-                tip.textContent = 'Deze order is nog niet bevestigd. Klik om te bevestigen.';
+                tip.className = 'absolute left-0 top-full mt-1 w-40 whitespace-normal bg-gray-700 text-white text-xs p-2 rounded shadow-lg opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity duration-200 z-50';
+                tip.textContent = 'Klik om de order te bevestigen.';
 
-                wrapper.appendChild(badge);
-                wrapper.appendChild(tip);
+                wrapper.append(label, tip);
 
-                info.el.style.position = 'relative';
-                info.el.appendChild(wrapper);
+                (info.el.querySelector('.fc-event-main') || info.el).appendChild(wrapper);
             }
         },
         eventAdd: () => updateDayIndicators(calendar),
