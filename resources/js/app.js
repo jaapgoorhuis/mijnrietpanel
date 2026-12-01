@@ -653,16 +653,35 @@ document.addEventListener('DOMContentLoaded', () => {
                 const wrapper = document.createElement('span');
                 wrapper.className = 'group';
                 wrapper.style.position = 'absolute';
-                wrapper.style.top = '2px';
-                wrapper.style.right = '2px';
+                wrapper.style.top = '3px';
+                wrapper.style.right = '3px';
                 wrapper.style.zIndex = '10';
 
-                const badge = document.createElement('i');
-                badge.className = 'fa-solid fa-triangle-exclamation';
-                badge.style.color = '#f59e0b';
-                badge.style.fontSize = '11px';
-                badge.style.textShadow = '0 0 2px rgba(255,255,255,0.9)';
-                badge.style.cursor = 'pointer';
+                // Wit rondje met rode rand en icoon, zodat het op elke kernkleur zichtbaar blijft
+                const badge = document.createElement('span');
+                Object.assign(badge.style, {
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    width: '22px',
+                    height: '22px',
+                    borderRadius: '9999px',
+                    background: '#ffffff',
+                    border: '2px solid #dc2626',
+                    boxShadow: '0 1px 4px rgba(0,0,0,0.45)',
+                    cursor: 'pointer'
+                });
+
+                const icon = document.createElement('i');
+                icon.className = 'fa-solid fa-exclamation';
+                icon.style.color = '#dc2626';
+                icon.style.fontSize = '13px';
+                badge.appendChild(icon);
+
+                // Ruimte vrijhouden zodat de titel niet onder het icoon doorloopt
+                const main = info.el.querySelector('.fc-event-main') || info.el;
+                main.style.paddingRight = '28px';
+                info.el.style.minHeight = '30px';
 
                 badge.addEventListener('click', (e) => {
                     e.stopPropagation();
