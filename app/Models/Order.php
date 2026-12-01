@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Models\Concerns\HasRietkleurLabel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -10,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 
 class Order extends Authenticatable
 {
+    use HasRietkleurLabel;
    use HasFactory;
 
    protected $fillable = ['order_id', 'klantnaam','subtotal',

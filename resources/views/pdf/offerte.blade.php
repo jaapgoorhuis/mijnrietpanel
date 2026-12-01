@@ -99,14 +99,14 @@ if ($showWaterstop ?? false) {
                 <th>{{ __('messages.Kerndikte') }}</th>
             </tr>
             <tr class="items">
-                <td>{{$offerte->rietkleur}}</td>
+                <td>{{$offerte->rietkleur_label}}</td>
                 <td>@if($offerte->toepassing == 'Wand') Gevel @else Dak @endif</td>
                 <td>{{$offerte->merk_paneel}}</td>
                 <td>{{$offerte->kerndikte}}</td>
             </tr>
         </table>
 
-        <h3>Panelen</h3>
+        <h3>Elementen</h3>
 
         <table class="products elements-table">
             <thead>

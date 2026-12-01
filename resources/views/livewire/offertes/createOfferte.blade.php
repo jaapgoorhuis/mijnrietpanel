@@ -106,7 +106,7 @@
 
                                     <option value="Old look">Old look</option>
                                     <option value="New look">New look</option>
-                                    <option value="Gemêleerd">Gemêleerd</option>
+                                    <option value="Gemêleerd">{{ __('messages.Gemêleerde look') }}</option>
 
                                 </select>
                             </div>

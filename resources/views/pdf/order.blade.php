@@ -111,7 +111,7 @@
                 <th>{{ __('messages.Kerndikte') }}</th>
             </tr>
             <tr class="items">
-                <td>{{$order->rietkleur}}</td>
+                <td>{{$order->rietkleur_label}}</td>
                 <td>@if($order->toepassing == 'Wand') Gevel @else Dak @endif</td>
                 <td>{{$order->merk_paneel}}</td>
                 <td>{{$order->kerndikte}}</td>

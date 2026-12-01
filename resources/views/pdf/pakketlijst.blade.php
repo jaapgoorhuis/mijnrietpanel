@@ -239,7 +239,7 @@
                 <tr>
 
                     <td>
-                        {{ $order->rietkleur }}
+                        {{ $order->rietkleur_label }}
                     </td>
 
                     <td>

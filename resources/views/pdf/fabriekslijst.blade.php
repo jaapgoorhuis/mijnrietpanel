@@ -24,7 +24,7 @@
             <td class="label">Klantnaam:</td>
             <td>{{$order->klantnaam}}</td>
             <td class="label">Rietkleur:</td>
-            <td  style="color:red">{{$order->rietkleur}}</td>
+            <td  style="color:red">{{$order->rietkleur_label}}</td>
         </tr>
         <tr>
             <td class="label">Projectnaam:</td>
