@@ -94,11 +94,6 @@
                             + Extra prijsregel toevoegen
                         </button>
 
-                        <div class="relative z-0 w-full mb-5 group">
-                            <label for="show-orderlist" class="text-gray-400">Laat opmerking op de inkooporder zien:</label>
-                            <input id="show-orderlist" wire:model="show_orderlist" type="checkbox" value="" class="w-4 h-4 border border-default-medium rounded-xs bg-neutral-secondary-medium focus:ring-2 focus:ring-brand-soft">
-                        </div>
-
                         <br/>
                         <div class="relative z-0 w-full mb-5 group">
                             <label for="requested_delivery_date" class="text-gray-400">Leverdatum orderbevestiging naar klant:</label>
@@ -142,7 +137,7 @@
                             </div>
 
                             <div class="relative z-0 w-full mb-5 group">
-                                <label for="rietpanel_comment" class="text-gray-400">Opmerking vanuit Rietpanel:</label><br/>
+                                <label for="rietpanel_comment" class="text-gray-400">Opmerking vanuit Rietpanel®:</label><br/>
                                 <small>Deze opmerking is alleen op de inkooporder te zien.</small>
                                 <textarea wire:model="rietpanel_comment" name="rietpanel_comment" id="rietpanel_comment" class="block py-2.5 px-0 w-full text-md text-gray-900 border-0 border-b-2 border-gray-300 appearance-none dark:text-gray-900 dark:border-gray-600 focus:outline-none focus:ring-0 focus:border-b-[#C0A16E]" placeholder=" "></textarea>
                             <div class="text-red-500">@error('rietpanel_comment') {{ $message }} @enderror</div>

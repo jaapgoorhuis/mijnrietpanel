@@ -95,7 +95,7 @@ class CreateOrders extends Component
     public function mount()
     {
         if (Auth::user()->bedrijf_id == 0) {
-            session()->flash('error', 'Uw account is niet gekoppeld aan een bedrijf. Hierdoor kunt u geen orders plaatsen. Neem contact met rietpanel op om dit probleem te verhelpen.');
+            session()->flash('error', 'Uw account is niet gekoppeld aan een bedrijf. Hierdoor kunt u geen orders plaatsen. Neem contact met Rietpanel® op om dit probleem te verhelpen.');
             return $this->redirect('/orders', navigate: true);
         }
 

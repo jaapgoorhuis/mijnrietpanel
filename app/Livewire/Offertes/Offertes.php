@@ -51,7 +51,7 @@ class Offertes extends Component
     public function newOfferte()
     {
         if (Auth::user()->bedrijf_id == 0) {
-            session()->flash('error', 'Uw account is niet gekoppeld aan een bedrijf. Neem contact met rietpanel op om dit probleem te verhelpen.');
+            session()->flash('error', 'Uw account is niet gekoppeld aan een bedrijf. Neem contact met Rietpanel® op om dit probleem te verhelpen.');
             return $this->redirect('/offertes', navigate: true);
         } else {
             return $this->redirect('/offertes/create', navigate: true);

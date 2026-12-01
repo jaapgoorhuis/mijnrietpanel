@@ -34,7 +34,7 @@ class sendOrderList extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            from: new Address('inkoop@rietpanel.nl', 'Inkoop Rietpanel'),
+            from: new Address('inkoop@rietpanel.nl', 'Inkoop Rietpanel®'),
             subject: 'Nieuwe inkooporder #order-'.$this->order_id.' van mijn.rietpanel.nl',
         );
     }

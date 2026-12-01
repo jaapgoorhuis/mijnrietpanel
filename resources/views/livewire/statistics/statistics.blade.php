@@ -5,7 +5,7 @@
             <li class="inline-flex items-center">
                 <a href="/dashboard" class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-[#C0A16E]">
 
-                    Mijn rietpanel
+                    Mijn Rietpanel®
                 </a>
             </li>
             <li>

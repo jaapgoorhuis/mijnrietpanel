@@ -122,7 +122,7 @@
 
                 @if($order->rietpanel_comment)
                     <tr>
-                        <td style="padding-right: 30px;"><strong>Opmerking vanuit Rietpanel:</strong></td>
+                        <td style="padding-right: 30px;"><strong>Opmerking vanuit Rietpanel<sup>&reg;</sup>:</strong></td>
                         <td>{{ $order->rietpanel_comment }}</td>
                     </tr>
                 @endif

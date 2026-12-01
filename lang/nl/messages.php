@@ -50,4 +50,6 @@ return [
     'H' => 'vanuit midden element',
     'price_update_warning_quotation' => 'Deze offerte gebruikt oude prijzen. De laatste prijswijziging was op :date. Bij het opslaan worden alle prijzen opnieuw berekend.',
     'price_update_warning_order' => 'Deze order gebruikt oude prijzen. De laatste prijswijziging was op :date. Kies of u de oude prijzen wilt behouden of de prijzen opnieuw wilt berekenen volgens de actuele prijslijst.',
+    'Mijn Rietpanel' => 'Mijn Rietpanel®',
+    'Leverdatum rietpanel' => 'Leverdatum Rietpanel®',
     ];

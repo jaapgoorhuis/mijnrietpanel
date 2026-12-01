@@ -110,7 +110,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
     public $priceUpdateMessage = '';
     public function mount($id) {
         if(Auth::user()->bedrijf_id == 0) {
-            session()->flash('error', 'Uw account is niet gekoppeld aan een bedrijf. Hierdoor kunt u geen offertes plaatsen. Neem contact met rietpanel op om dit probleem te verhelpen.');
+            session()->flash('error', 'Uw account is niet gekoppeld aan een bedrijf. Hierdoor kunt u geen offertes plaatsen. Neem contact met Rietpanel® op om dit probleem te verhelpen.');
             return $this->redirect('/offertes', navigate: true);
         }
         $this->offerte_id = $id;
