@@ -253,7 +253,8 @@
                     </td>
 
                     <td>
-                        {{ number_format($line->m2,2,',','.') }} m²
+                        {{-- m² van de elementen in dit pakket, niet van de hele orderregel --}}
+                        {{ number_format(collect($panelen)->sum(fn ($p) => $p->aantal > 0 ? $p->m2 / $p->aantal : 0),2,',','.') }} m²
                     </td>
 
                     <td>

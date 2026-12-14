@@ -59,17 +59,28 @@ class OrderPakketList extends Controller
 
             $diktePerItem = $items[0]['dikte'];
             $perPakket = intdiv($maxDikte, $diktePerItem);
-            $vollPakketten = intdiv(count($items), $perPakket);
 
-            for ($i = 0; $i < $vollPakketten; $i++) {
+            if (count($items) > $perPakket) {
+                // Past de lengte niet in één pakket, verdeel dan gelijkmatig over
+                // het minimale aantal pakketten (18 stuks = 9 + 9 i.p.v. 13 + 5).
+                // Gelijke pakketten stapelen beter op de trailer.
+                $aantalPakketten = (int) ceil(count($items) / $perPakket);
+                $basis = intdiv(count($items), $aantalPakketten);
+                $extra = count($items) % $aantalPakketten;
 
-                $pakket = array_splice($items, 0, $perPakket);
+                for ($i = 0; $i < $aantalPakketten; $i++) {
+                    $pakket = array_splice($items, 0, $basis + ($i < $extra ? 1 : 0));
 
-                usort($pakket, function ($a, $b) {
-                    return $b['orderLine']->fillTotaleLengte <=> $a['orderLine']->fillTotaleLengte;
-                });
+                    usort($pakket, function ($a, $b) {
+                        return $b['orderLine']->fillTotaleLengte <=> $a['orderLine']->fillTotaleLengte;
+                    });
 
-                $pakketten[] = $pakket;
+                    $pakketten[] = $pakket;
+                }
+            } elseif (count($items) === $perPakket) {
+                // Precies één vol pakket
+                $pakketten[] = $items;
+                $items = [];
             }
 
             if (count($items)) {
