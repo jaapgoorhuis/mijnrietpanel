@@ -100,11 +100,15 @@
                         <div class="grid md:grid-cols-2 md:gap-6">
                             <div class="relative z-0 w-full mb-5 group">
                                 <label for="rietkleur" class="text-gray-400">{{ __('messages.Rietkleur') }} *</label>
-                                <select id="rietkleur" wire:model="rietkleur" class="block py-2.5 px-0 w-full text-sm text-gray-500 bg-transparent border-0 border-b-2 border-gray-200 appearance-none dark:text-gray-900 focus:outline-none focus:ring-0 focus:border-gray-200 peer">
+                                <select id="rietkleur" wire:model.live="rietkleur" class="block py-2.5 px-0 w-full text-sm text-gray-500 bg-transparent border-0 border-b-2 border-gray-200 appearance-none dark:text-gray-900 focus:outline-none focus:ring-0 focus:border-gray-200 peer">
                                     <option value="Old look">Old look</option>
                                     <option value="New look">New look</option>
                                     <option value="Gemêleerd">{{ __('messages.Gemêleerde look') }}</option>
                                 </select>
+                                @php $lookImage = \App\Models\RietLook::imageUrlFor($rietkleur); @endphp
+                                @if($lookImage)
+                                    <x-look-image :src="$lookImage" :alt="$rietkleur" wrapper-class="mt-3 inline-block shadow-sm" class="h-24 w-40 object-cover" />
+                                @endif
                             </div>
                             <div class="relative z-0 w-full mb-5 group">
                                 <label for="kerndikte" class="text-gray-400">{{ __('messages.Kerndikte') }} *</label>

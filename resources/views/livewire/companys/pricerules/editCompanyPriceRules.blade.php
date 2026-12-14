@@ -52,6 +52,8 @@
 
 
 
+                        <p class="mb-5 text-sm text-gray-500">Look: <span class="font-medium text-gray-900">{{ $this->look === 'Gemêleerd' ? __('messages.Gemêleerde look') : $this->look }}</span></p>
+
                         <div class="grid md:grid-cols-2 md:gap-6">
                             <div class="relative z-0 w-full mb-5 group">
                                 <label for="project_name" class="text-gray-400">Regelnaam *</label>

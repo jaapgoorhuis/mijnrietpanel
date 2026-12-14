@@ -123,6 +123,7 @@ class CreateOrders extends Component
         $this->priceRule = PriceRules::where('company_id', '0')
             ->where('reseller', 0)
             ->where('panel_type', '1')
+            ->where('look', $this->rietkleur)
             ->first();
 
         $this->panelTypes = PanelType::whereIn('id', PriceRules::pluck('panel_type'))->get();
@@ -178,14 +179,22 @@ class CreateOrders extends Component
         $this->normalizePanelOptions($index);
     }
 
+    // Prijs per m² volgt de gekozen look
+    public function updatedRietkleur()
+    {
+        $this->updatePrice();
+    }
+
     public function updatePrice()
     {
         if ($this->kerndikte != '') {
             $panelType = PanelType::where('name', $this->kerndikte)->first();
 
-            if ($panelType && $panelType->priceRule) {
-                $this->priceRule = $panelType->priceRule;
-                $this->priceRulePrice = $this->priceRule->price;
+            $rule = $panelType ? PriceRules::forLook($panelType->id, $this->rietkleur) : null;
+
+            if ($rule) {
+                $this->priceRule = $rule;
+                $this->priceRulePrice = $rule->price;
             } else {
                 $this->priceRulePrice = 0;
             }

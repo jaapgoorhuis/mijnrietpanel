@@ -60,8 +60,27 @@
                         <i class="fa fa-plus hover:cursor-pointer"></i> Regel aanmaken
                     </button>
                     @endadmin
+                    @foreach($this->looks as $look)
+                    <div class="mt-8 rounded-lg border border-gray-200 p-4">
+                        <div class="flex flex-wrap items-center gap-4">
+                            @if($look->image_url)
+                                <x-look-image :src="$look->image_url" :alt="$look->label" :title="$look->label" class="h-20 w-32 rounded-md object-cover shadow-sm" />
+                            @else
+                                <div class="flex h-20 w-32 items-center justify-center rounded-md bg-gray-100 text-xs text-gray-400">Geen afbeelding</div>
+                            @endif
+                            <div>
+                                <h3 class="text-[18px] font-medium text-gray-900">{{ $look->label }}</h3>
+                                <label class="mt-1 inline-flex cursor-pointer items-center gap-2 text-sm text-gray-500 hover:text-gray-800">
+                                    <i class="fa-solid fa-upload"></i>
+                                    <span wire:loading.remove wire:target="lookUploads.{{ $look->id }}">{{ $look->image ? 'Afbeelding vervangen' : 'Afbeelding uploaden' }}</span>
+                                    <span wire:loading wire:target="lookUploads.{{ $look->id }}">Bezig met uploaden...</span>
+                                    <input type="file" wire:model="lookUploads.{{ $look->id }}" accept="image/jpeg,image/png,image/webp" class="hidden">
+                                </label>
+                                <div class="text-red-500 text-sm">@error('lookUploads.'.$look->id) {{ $message }} @enderror</div>
+                            </div>
+                        </div>
                     <div class="overflow-x-auto">
-                        <table id="pricerules-table" class=" w-full text-sm text-left text-gray-500  mt-[25px]">
+                        <table id="pricerules-table-{{ $look->id }}" class=" w-full text-sm text-left text-gray-500  mt-[15px]">
                             <thead class="text-xs text-gray-700 uppercase bg-gray-50 ">
                             <tr>
                                 <th scope="col" class="px-4 py-3">Id:</th>
@@ -77,7 +96,7 @@
                             </thead>
                             <tbody>
                             @if($this->priceRules)
-                                @foreach($this->priceRules as $rule)
+                                @foreach($this->priceRules->where('look', $look->name) as $rule)
                                     <tr class="border-b ">
                                         <th scope="row" class="px-4 py-3 font-medium text-gray-900 whitespace-nowrap">{{$rule->id}}</th>
                                             <td class="px-4 py-3">{{$rule->rule_name}}</td>
@@ -119,6 +138,8 @@
                             </tbody>
                         </table>
                     </div>
+                    </div>
+                    @endforeach
                 </div>
             @endadmin
 
@@ -132,6 +153,7 @@
                         <tr>
                             <th scope="col" class="px-4 py-3">Id:</th>
                             <th scope="col" class="px-4 py-3">Regel:</th>
+                            <th scope="col" class="px-4 py-3">Look:</th>
                             <th scope="col" class="px-4 py-3">Dikte:</th>
                             <th scope="col" class="px-4 py-3">Jouw inkoop prijs:</th>
                             <th scope="col" class="px-4 py-3">Jouw verkoop prijs:</th>
@@ -145,13 +167,14 @@
                                 <tr class="border-b ">
                                     <th scope="row" class="px-4 py-3 font-medium text-gray-900 whitespace-nowrap">{{$rule->id}}</th>
                                     <td class="px-4 py-3">{{$rule->rule_name}}</td>
+                                    <td class="px-4 py-3">{{ $rule->look === 'Gemêleerd' ? __('messages.Gemêleerde look') : $rule->look }}</td>
                                     <td class="px-4 py-3">{{$rule->PanelType->name}} </td>
 
                                     <td class="px-4 py-3">
 
                                         @php
                                             $company = \App\Models\Company::where('id', $rule->company_id)->first();
-                                            $defaultRule = \App\Models\PriceRules::where('company_id', 0)->where('panel_type', $rule->panel_type)->first(); // maak er array van
+                                            $defaultRule = \App\Models\PriceRules::where('company_id', 0)->where('panel_type', $rule->panel_type)->where('look', $rule->look)->first();
                                             $discount = $defaultRule->price/100*$company->discount;
                                         @endphp
                                         {!! '&euro;&nbsp;' . number_format($defaultRule->price - $discount, 2, ',', '.') !!} excl. BTW

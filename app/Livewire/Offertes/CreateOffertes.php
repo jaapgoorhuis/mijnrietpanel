@@ -172,10 +172,17 @@ class CreateOffertes extends Component
 
 
 
+    // Prijs per m² volgt de gekozen look
+    public function updatedRietkleur()
+    {
+        $this->updatePrice();
+    }
+
     public function updatePrice() {
         if($this->kerndikte != '') {
-            $this->priceRule = PanelType::where('name', $this->kerndikte)->first()->priceRule;
-            $this->priceRulePrice = $this->priceRule->price;
+            $panelType = PanelType::where('name', $this->kerndikte)->first();
+            $this->priceRule = $panelType ? PriceRules::forLook($panelType->id, $this->rietkleur) : null;
+            $this->priceRulePrice = $this->priceRule?->price ?? 0;
             $this->kerndikte = $this->kerndikte;
         } else {
             $this->priceRulePrice = 0;

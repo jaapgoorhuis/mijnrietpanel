@@ -55,6 +55,16 @@
                             <div class="text-red-500">@error('rule_name') {{ $message }} @enderror</div>
                         </div>
 
+                        <div class="relative z-0 w-full mb-5 group">
+                            <label for="look" class="text-gray-400">Look *</label>
+                            <select id="look" wire:model="look" class="block py-2.5 px-0 w-full text-sm text-gray-500 bg-transparent border-0 border-b-2 border-gray-200 appearance-none dark:text-gray-900 dark:border-gray-700 focus:outline-none focus:ring-0 focus:border-gray-200 peer">
+                                @foreach($this->looks as $lookOption)
+                                    <option value="{{ $lookOption->name }}">{{ $lookOption->label }}</option>
+                                @endforeach
+                            </select>
+                            <div class="text-red-500">@error('look') {{ $message }} @enderror</div>
+                        </div>
+
                         <div class="grid md:grid-cols-2 md:gap-6">
                             <div class="relative z-0 w-full mb-5 group">
                                 <label for="panel_type" class="text-gray-400">Dikte paneel *</label>

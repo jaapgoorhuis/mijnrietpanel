@@ -22,7 +22,7 @@
         </tr>
         <tr>
             <td class="label">Klantnaam:</td>
-            <td>    {{$order->user->company->bedrijfsnaam}}</td>
+            <td> {{$order->user->company->bedrijfsnaam}}</td>
             <td class="label">Rietkleur:</td>
             <td  style="color:red">{{$order->rietkleur_label}}</td>
         </tr>

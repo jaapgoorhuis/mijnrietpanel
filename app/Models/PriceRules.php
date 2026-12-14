@@ -12,6 +12,7 @@ class PriceRules extends Authenticatable
     use HasFactory;
     protected $fillable = [
         'rule_name',
+        'look',
         'panel_type',
         'price',
         'reseller',
@@ -21,6 +22,15 @@ class PriceRules extends Authenticatable
 
     protected $table = 'price_rules';
 
+
+    // De prijsregel van een kerndikte binnen een look (company_id 0 = algemene prijs)
+    public static function forLook($panelTypeId, ?string $look, $companyId = 0): ?self
+    {
+        return static::where('panel_type', $panelTypeId)
+            ->where('look', $look ?: 'Old look')
+            ->where('company_id', $companyId)
+            ->first();
+    }
 
     public function panelType() {
         return $this->hasOne(PanelType::class,'id', 'panel_type');

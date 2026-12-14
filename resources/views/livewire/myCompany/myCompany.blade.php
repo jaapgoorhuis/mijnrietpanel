@@ -108,33 +108,36 @@
                 <h2 class="text-lg font-medium text-gray-900">
                     Jouw inkoopprijs
                 </h2>
-                <div class="overflow-x-auto">
-                    <table id="pricerules-table" class="w-full text-sm text-left text-gray-500 dark:text-gray-400 mt-[25px]">
-                        <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
-                        <tr>
-                            <th scope="col" class="px-4 py-3">Id:</th>
-                            <th scope="col" class="px-4 py-3">Regel:</th>
-                            <th scope="col" class="px-4 py-3">Dikte:</th>
-                            <th scope="col" class="px-4 py-3">Prijs:</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-
-                            @foreach($this->basicPriceRules as $priceRule)
-                                <tr class="border-b ">
-                                    <th scope="row" class="px-4 py-3 font-medium text-gray-900 whitespace-nowrap">{{$priceRule->id}}</th>
-                                    <td class="px-4 py-3">{{$priceRule->rule_name}}</td>
-                                    <td class="px-4 py-3">{{$priceRule->PanelType->name}} </td>
-                                    <td class="px-4 py-3">
-                                        <?php $discount = $this->companyDiscount /100 * $priceRule->price;?>
-                                        {!! '&euro;&nbsp;' . number_format($priceRule->price - $discount, 2, ',', '.') !!} excl. BTW
-                                    </td>
-
-                                </tr>
-                            @endforeach
-
-                        </tbody>
-                    </table>
+                <div class="mt-6 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+                    @foreach($this->looks as $look)
+                        <div class="overflow-hidden rounded-lg border border-gray-200">
+                            @if($look->image_url)
+                                <x-look-image :src="$look->image_url" :alt="$look->label" :title="$look->label" wrapper-class="block w-full rounded-none" class="h-48 w-full object-cover" />
+                            @else
+                                <div class="flex h-48 w-full items-center justify-center bg-gray-100 text-sm text-gray-400">{{ $look->label }}</div>
+                            @endif
+                            <div class="p-4">
+                                <h3 class="text-base font-medium text-gray-900">{{ $look->label }}</h3>
+                                <table class="mt-3 w-full text-sm text-left text-gray-500">
+                                    <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                                    <tr>
+                                        <th scope="col" class="px-3 py-2">Dikte:</th>
+                                        <th scope="col" class="px-3 py-2 text-right">Prijs per m²:</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    @foreach($this->basicPriceRules->where('look', $look->name) as $priceRule)
+                                        @php $discount = $this->companyDiscount / 100 * $priceRule->price; @endphp
+                                        <tr class="border-b last:border-b-0">
+                                            <td class="px-3 py-2">{{ $priceRule->PanelType->name ?? '' }}</td>
+                                            <td class="px-3 py-2 text-right font-medium text-gray-900">{!! '&euro;&nbsp;' . number_format($priceRule->price - $discount, 2, ',', '.') !!} <span class="text-xs font-normal text-gray-500">excl. BTW</span></td>
+                                        </tr>
+                                    @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
             </div>
         </div>

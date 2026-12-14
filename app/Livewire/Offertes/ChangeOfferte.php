@@ -173,8 +173,9 @@ use Barryvdh\DomPDF\Facade\Pdf;
         $this->comment = $this->offerte->comment;
 
         $this->priceRule = PanelType::where('name', $this->kerndikte)->first();
-        if($this->priceRule) {
-            $this->priceRulePrice = $this->priceRule->priceRule->price;
+        $lookRule = $this->priceRule ? PriceRules::forLook($this->priceRule->id, $this->rietkleur) : null;
+        if($lookRule) {
+            $this->priceRulePrice = $lookRule->price;
         } else {
             $this->priceRulePrice = 0;
             $this->kerndikte = '';
@@ -256,9 +257,16 @@ use Barryvdh\DomPDF\Facade\Pdf;
         dd($this->offerteLines);
     }
 
+    // Prijs per m² volgt de gekozen look
+    public function updatedRietkleur()
+    {
+        $this->updatePrice();
+    }
+
     public function updatePrice() {
-        $this->priceRule = PanelType::where('name', $this->kerndikte)->first()->priceRule;
-        $this->priceRulePrice = $this->priceRule->price;
+        $panelType = PanelType::where('name', $this->kerndikte)->first();
+        $this->priceRule = $panelType ? PriceRules::forLook($panelType->id, $this->rietkleur) : null;
+        $this->priceRulePrice = $this->priceRule?->price ?? 0;
         $this->kerndikte = $this->kerndikte;
     }
 

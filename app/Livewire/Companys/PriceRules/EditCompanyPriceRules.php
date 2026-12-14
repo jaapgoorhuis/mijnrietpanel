@@ -30,6 +30,7 @@ class EditCompanyPriceRules extends Component
     public $toepassing;
     public $panel_price;
     public $rule_name;
+    public $look;
 
     public $priceRule;
     public $priceRuleId;
@@ -47,7 +48,8 @@ class EditCompanyPriceRules extends Component
         $this->priceRule = \App\Models\PriceRules::where('id', $id)->first();
         $this->panel_types = PanelType::get();
 
-        $rietpanelPrice = \App\Models\PriceRules::where('panel_type', $this->priceRule->panel_type)->first();
+        $this->look = $this->priceRule->look;
+        $rietpanelPrice = \App\Models\PriceRules::forLook($this->priceRule->panel_type, $this->look);
         $this->company = Company::where('id', $slug)->first();
 
         $discount = $rietpanelPrice->price/100*$this->company->discount;
@@ -74,12 +76,12 @@ class EditCompanyPriceRules extends Component
             'rule_name' => [
                 'required',
                 Rule::unique('price_rules', 'rule_name')->ignore($this->priceRuleId)->where(function ($query) {
-                    return $query->where('company_id', $this->companyId);})
+                    return $query->where('company_id', $this->companyId)->where('look', $this->look);})
             ],
             'panel_type' => [
                 'required',
                 Rule::unique('price_rules', 'panel_type')->ignore($this->priceRuleId)->where(function ($query) {
-                    return $query->where('company_id', $this->companyId);})
+                    return $query->where('company_id', $this->companyId)->where('look', $this->look);})
             ],
             'panel_price' => 'required'
         ];

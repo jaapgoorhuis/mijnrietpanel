@@ -29,6 +29,7 @@ class EditPriceRules extends Component
     public $toepassing;
     public $panel_price;
     public $rule_name;
+    public $look;
 
     public $priceRule;
     public $priceRuleId;
@@ -44,6 +45,7 @@ class EditPriceRules extends Component
         $this->panel_type = $this->priceRule->panel_type;
         $this->panel_price = $this->priceRule->price;
         $this->rule_name = $this->priceRule->rule_name;
+        $this->look = $this->priceRule->look;
         $this->originalRuleName = $this->rule_name;
         $this->originalPanelType = $this->panel_type;
 
@@ -67,7 +69,7 @@ class EditPriceRules extends Component
                 : [
                     'required',
                     Rule::unique('price_rules', 'rule_name')
-                        ->where(fn($query) => $query->where('company_id', 0))
+                        ->where(fn($query) => $query->where('company_id', 0)->where('look', $this->look))
                         ->ignore($this->priceRuleId)
                 ],
 
@@ -78,6 +80,7 @@ class EditPriceRules extends Component
                     Rule::unique('price_rules')
                         ->where(fn($query) => $query
                             ->where('company_id', 0)
+                            ->where('look', $this->look)
                             ->where('panel_type', $this->panel_type)
                         )
                         ->ignore($this->priceRuleId)
@@ -93,7 +96,7 @@ class EditPriceRules extends Component
             'rule_name.required' => 'De regelnaam is een verplicht veld.',
             'rule_name.unique' => 'Er bestaat al een prijsregel met deze naam.',
             'panel_price.required' => 'De prijs is een verplicht veld.',
-            'panel_type.unique' => 'Er bestaat al een regel voor deze dikte.',
+            'panel_type.unique' => 'Er bestaat al een regel voor deze dikte binnen deze look.',
         ];
     }
 
@@ -118,6 +121,7 @@ class EditPriceRules extends Component
                 'price' => $this->panel_price,
             ]);
 
+            // Regelnaam hoort bij de kerndikte en is dus gelijk voor alle looks en bedrijven
             $companyPriceRules = \App\Models\PriceRules::where('panel_type', $this->panel_type)->get();
 
             foreach ($companyPriceRules as $companyPriceRule) {

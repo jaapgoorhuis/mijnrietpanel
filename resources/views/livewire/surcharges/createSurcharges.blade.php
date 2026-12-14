@@ -82,7 +82,6 @@
                                     <option value="Vrije ruimte">Vrije ruimte</option>
                                     <option value="order">Order</option>
                                     <option value="Waterstop">Waterstop</option>
-                                    <option value="gemeleerd">Gemêleerde look (per element)</option>
 
                                 </select>
                                 <div class="text-red-500">@error('rule') {{ $message }} @enderror</div>

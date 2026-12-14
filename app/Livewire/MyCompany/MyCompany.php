@@ -22,13 +22,15 @@ class MyCompany extends Component
     public $postcode;
     public $plaats;
     public $basicPriceRules;
+    public $looks;
     public $companyDiscount;
 
     public function render()
     {
         $this->company = Company::where('id', Auth::user()->bedrijf_id)->first();
         $this->companyDiscount = $this->company->discount;
-        $this->basicPriceRules = PriceRules::where('company_id', '0')->where('reseller', 0)->get();
+        $this->looks = \App\Models\RietLook::orderBy('id')->get();
+        $this->basicPriceRules = PriceRules::where('company_id', '0')->where('reseller', 0)->orderBy('look')->orderBy('panel_type')->get();
         $this->straat = $this->company->straat;
         $this->postcode = $this->company->postcode;
         $this->plaats = $this->company->plaats;

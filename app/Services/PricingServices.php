@@ -150,12 +150,6 @@ class PricingServices
                 $amount = (float) $surcharge->price;
             }
 
-            // Gemêleerd riet: meerprijs per element (alleen als de rietkleur Gemêleerd is)
-            if ($surcharge->rule === 'gemeleerd' && $document->rietkleur === 'Gemêleerd') {
-                $qty = (int) $lines->sum('aantal');
-                $amount = round($qty * round((float) $surcharge->price, 2), 2);
-            }
-
             if ($surcharge->rule === 'order' && $orderLineHeeftOversize) {
                 $qty = 1;
                 $amount = (float) $surcharge->price;
@@ -314,13 +308,11 @@ class PricingServices
         }
 
         if ($company->is_reseller) {
-            $priceRule = PriceRules::where('panel_type', $panelType->id)
-                ->where('company_id', $company->id)
-                ->first();
+            $priceRule = PriceRules::forLook($panelType->id, $document->rietkleur, $company->id);
 
             $discount = 0;
         } else {
-            $priceRule = PriceRules::where('panel_type', $panelType->id)->first();
+            $priceRule = PriceRules::forLook($panelType->id, $document->rietkleur);
 
             $discount = $priceRule
                 ? (float) $priceRule->price / 100 * (float) $company->discount
