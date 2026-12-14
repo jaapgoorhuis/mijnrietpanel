@@ -177,6 +177,7 @@
 </table>
 
 <p class="footer">
+    Buitenplaat leveren in RAL 9005<br/>
     Bij elke levering graag duidelijk vermelden welk ordernummer het is
 </p>
 
