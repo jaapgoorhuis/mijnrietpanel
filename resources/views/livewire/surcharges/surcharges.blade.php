@@ -7,6 +7,7 @@
                     Mijn Rietpanel®
                 </a>
             </li>
+            @admin
             <li>
                 <div class="flex items-center">
                     <i class="fa-solid fa-angle-right"></i>
@@ -15,6 +16,7 @@
                     </a>
                 </div>
             </li>
+            @endadmin
 
 
             <li>
@@ -50,11 +52,17 @@
         @endif
         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
             <div class="p-6 text-gray-900">
+                @admin
                 <button wire:click="newSurcharge()" type="button" class="w-full sm:w-auto mt-[10px] text-white bg-gray-800 hover:bg-gray-900 focus:outline-none focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5">
                     <i class="fa fa-plus hover:cursor-pointer"></i> Toeslag aanmaken
                 </button>
+                @else
+                <h2 class="text-[20px]">{{ __('messages.Toeslagen') }}</h2>
+                <p class="mt-1 text-sm text-gray-500">Overzicht van de toeslagen die op een order of offerte kunnen komen. Prijzen zijn exclusief BTW.</p>
+                @endadmin
 
                 <div class="overflow-x-auto">
+                    @admin
                     <table id="surcharges-table" class="custom-datatable w-full text-sm text-left text-gray-500  mt-[25px]">
                         <thead class="text-xs text-gray-700 uppercase bg-gray-50 ">
                         <tr>
@@ -110,6 +118,24 @@
                             @endif
                         </tbody>
                     </table>
+                    @else
+                    <table class="w-full text-sm text-left text-gray-500 mt-[25px]">
+                        <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                        <tr>
+                            <th scope="col" class="px-4 py-3">Toeslag:</th>
+                            <th scope="col" class="px-4 py-3 text-right">Prijs:</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach($this->surcharges as $surcharge)
+                            <tr class="border-b">
+                                <th scope="row" class="px-4 py-3 font-medium text-gray-900">{{ __('messages.' . trim($surcharge->name)) }}</th>
+                                <td class="px-4 py-3 text-right whitespace-nowrap">{!! '&euro;&nbsp;' . number_format((float) $surcharge->price, 2, ',', '.') !!}</td>
+                            </tr>
+                        @endforeach
+                        </tbody>
+                    </table>
+                    @endadmin
                 </div>
             </div>
         </div>

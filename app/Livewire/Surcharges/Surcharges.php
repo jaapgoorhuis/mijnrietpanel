@@ -16,9 +16,14 @@ class Surcharges extends Component
 
     public function render()
     {
-        if(Auth::user()->is_admin) {
+        $user = Auth::user();
 
-            $this->surcharges = \App\Models\Surcharges::get();
+        // Admins beheren de toeslagen; gewone gebruikers (ook resellers) mogen ze alleen bekijken.
+        // Architecten en productiemedewerkers zien geen prijzen.
+        $mayView = $user->is_admin || (!$user->is_architect && !$user->is_production_employee);
+
+        if ($mayView) {
+            $this->surcharges = \App\Models\Surcharges::orderBy('id')->get();
             return view('livewire.surcharges.surcharges');
         } else {
             return $this->redirect('/dashboard', navigate: true);
@@ -26,10 +31,18 @@ class Surcharges extends Component
     }
 
     public function newSurcharge() {
+        if (!Auth::user()->is_admin) {
+            return $this->redirect('/dashboard', navigate: true);
+        }
+
         return $this->redirect('/surcharges/create', navigate: true);
     }
 
     public function editSurcharge($id) {
+        if (!Auth::user()->is_admin) {
+            return $this->redirect('/dashboard', navigate: true);
+        }
+
         return $this->redirect('/surcharges/edit/'.$id, navigate: true);
     }
 

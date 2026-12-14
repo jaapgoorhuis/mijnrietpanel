@@ -33,6 +33,10 @@
                         <x-dropdown-link :href="route('mycompany')">
                             {{ __('messages.Mijn bedrijf') }}
                         </x-dropdown-link>
+
+                        <x-dropdown-link :href="route('surcharges')">
+                            {{ __('messages.Toeslagen') }}
+                        </x-dropdown-link>
                         @enduser
 
                         {{-- ADMIN --}}
@@ -120,6 +124,10 @@
         @user
         <x-responsive-nav-link :href="route('mycompany')">
             {{ __('messages.Mijn bedrijf') }}
+        </x-responsive-nav-link>
+
+        <x-responsive-nav-link :href="route('surcharges')">
+            {{ __('messages.Toeslagen') }}
         </x-responsive-nav-link>
         @enduser
 
