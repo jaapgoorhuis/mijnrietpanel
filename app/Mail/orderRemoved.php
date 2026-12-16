@@ -50,18 +50,17 @@ class orderRemoved extends Mailable
      */
     public function attachments(): array
     {
-        if($this->order->lang === 'en') {
-            return [
-                Attachment::fromPath(public_path('/storage/orders/order-'.$this->order_id.'.pdf'))
-                    ->as('order-'.$this->order_id.'.pdf')
-                    ->withMime('application/pdf'),
-            ];
-        } else {
-            return [
-                Attachment::fromPath(public_path('/storage/orders/order-' . $this->order_id . '.pdf'))
-                    ->as('order-' . $this->order_id . '.pdf')
-                    ->withMime('application/pdf'),
-            ];
+        $path = public_path('/storage/orders/order-'.$this->order_id.'.pdf');
+
+        // Geen PDF op deze server: mail zonder bijlage versturen in plaats van een fout geven
+        if (! is_file($path)) {
+            return [];
         }
+
+        return [
+            Attachment::fromPath($path)
+                ->as('order-'.$this->order_id.'.pdf')
+                ->withMime('application/pdf'),
+        ];
     }
 }
