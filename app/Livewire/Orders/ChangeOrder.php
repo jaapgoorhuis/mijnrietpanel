@@ -55,7 +55,10 @@ class ChangeOrder extends Component
         $this->order_id = $id;
         $this->order = Order::with(['orderLines.waterstops', 'user', 'orderRules', 'surcharges'])->findOrFail($id);
 
-        $latestPriceRule = \App\Models\PriceRules::latest('updated_at')->first();
+        // Alleen prijsregels van de look van dit document tellen mee voor de melding
+        $latestPriceRule = \App\Models\PriceRules::where('look', $this->order->rietkleur ?: 'Old look')
+            ->latest('updated_at')
+            ->first();
         $latestSurcharge = \App\Models\Surcharges::latest('updated_at')->first();
 
         $latestPricingUpdate = collect([

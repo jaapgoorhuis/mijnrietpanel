@@ -116,7 +116,10 @@ use Barryvdh\DomPDF\Facade\Pdf;
         $this->offerte_id = $id;
         $offerte = Offerte::findOrFail($id);
 
-        $latestPriceRule = \App\Models\PriceRules::latest('updated_at')->first();
+        // Alleen prijsregels van de look van dit document tellen mee voor de melding
+        $latestPriceRule = \App\Models\PriceRules::where('look', $offerte->rietkleur ?: 'Old look')
+            ->latest('updated_at')
+            ->first();
         $latestSurcharge = \App\Models\Surcharges::latest('updated_at')->first();
 
         $latestPricingUpdate = collect([
