@@ -103,19 +103,7 @@ class Offertes extends Component
             return $this->redirect('/offertes', navigate: true);
         }
 
-        $latestOrder = Order::orderBy('id', 'desc')->first();
-
-        if ($latestOrder) {
-            $currentYear = date('y');
-
-            if (str_starts_with($latestOrder->order_id, $currentYear)) {
-                $orderId = $latestOrder->order_id + 1;
-            } else {
-                $orderId = $currentYear . '0600';
-            }
-        } else {
-            $orderId = 250600;
-        }
+        $orderId = \App\Support\DocumentNumber::next('order');
 
         $order = Order::create([
             'klantnaam' => $offerte->klantnaam,

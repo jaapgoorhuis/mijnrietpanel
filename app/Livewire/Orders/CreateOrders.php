@@ -546,14 +546,7 @@ class CreateOrders extends Component
         $waterstopsByLineIndex = [];
 
         DB::transaction(function () use (&$order, &$orderId, &$waterstopsByLineIndex, $serverM2) {
-            $latestOrder = Order::orderBy('id', 'desc')->first();
-            $currentYear = date('y');
-
-            if ($latestOrder && str_starts_with((string) $latestOrder->order_id, $currentYear)) {
-                $orderId = (int) $latestOrder->order_id + 1;
-            } else {
-                $orderId = $currentYear . '0600';
-            }
+            $orderId = \App\Support\DocumentNumber::next('order');
 
             $order = Order::create([
                 'klantnaam' => $this->klant_naam,

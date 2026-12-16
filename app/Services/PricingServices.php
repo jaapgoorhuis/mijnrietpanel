@@ -232,6 +232,32 @@ class PricingServices
         $document->save();
     }
 
+    // Regels die nog geen prijs hebben (later toegevoegd) krijgen de huidige prijs van het bedrijf.
+    // Regels met een prijs blijven ongemoeid.
+    public function fillMissingLinePrices($document): void
+    {
+        $document->loadMissing(['user']);
+
+        $price = null;
+
+        foreach ($this->getLines($document) as $line) {
+            if ((float) $line->price_per_m2 > 0) {
+                continue;
+            }
+
+            $price ??= $this->calculateM2Price(
+                $document,
+                Company::find($document->user->bedrijf_id),
+                $this->getPanelType($document)
+            );
+
+            if ($price > 0) {
+                $line->price_per_m2 = $price;
+                $line->save();
+            }
+        }
+    }
+
     // Na het wijzigen van regels met behoud van de prijs per m²: toeslagen opnieuw tellen.
     // Een toeslag die al op het document stond houdt zijn oude tarief.
     public function updateTotalsKeepingPrices($document): void

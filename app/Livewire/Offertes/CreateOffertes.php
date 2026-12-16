@@ -577,14 +577,7 @@ class CreateOffertes extends Component
         $waterstopsByLineIndex = [];
 
         DB::transaction(function () use (&$offerte, &$offerteId, &$waterstopsByLineIndex, $serverM2) {
-            $latestOfferte = Offerte::orderBy('id', 'desc')->first();
-            $currentYear = date('y');
-
-            if ($latestOfferte && str_starts_with((string) $latestOfferte->offerte_id, $currentYear)) {
-                $offerteId = (int) $latestOfferte->offerte_id + 1;
-            } else {
-                $offerteId = $currentYear . '0600';
-            }
+            $offerteId = \App\Support\DocumentNumber::next('offerte');
 
             $offerte = Offerte::create([
                 'klantnaam' => $this->klant_naam,

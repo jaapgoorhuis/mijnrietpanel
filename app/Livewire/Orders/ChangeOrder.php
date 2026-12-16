@@ -684,6 +684,10 @@ class ChangeOrder extends Component
             }
         });
 
+        if (! $recalculatePrices && ! $wasConfirmed) {
+            app(\App\Services\PricingServices::class)->fillMissingLinePrices($order);
+        }
+
         $order->refresh();
         $order->load(['orderLines.waterstops', 'user', 'orderRules', 'surcharges']);
 
