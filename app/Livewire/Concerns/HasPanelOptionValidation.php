@@ -370,6 +370,14 @@ trait HasPanelOptionValidation
         } else {
             $selected[] = $option;
             $this->selectedPanelOption[$index] = array_values(array_unique($selected));
+
+            // Een bestaand element zonder deze optie heeft waarde 0. De select toont dan 20,
+            // maar zonder standaardwaarde zou er 0 worden opgeslagen.
+            $default = [1 => 20, 2 => 20, 3 => 15][$option] ?? null;
+
+            if ($default !== null && (int) ($this->panelValues[$index][$option] ?? 0) <= 0) {
+                $this->panelValues[$index][$option] = $default;
+            }
         }
 
         $this->normalizePanelOptions($index);
