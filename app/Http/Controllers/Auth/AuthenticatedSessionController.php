@@ -39,7 +39,7 @@ class AuthenticatedSessionController extends Controller
             return redirect()->route('login');
         }
 
-        if (!$user->is_active) {
+        if (!$user->is_active || $user->is_removed) {
             session()->flash(
                 'error',
                 'Uw account is nog niet actief. Duurt dit langer dan gewenst? Neem dan contact met ons op!'

@@ -40,7 +40,7 @@ class MyCompany extends Component
     }
 
     protected $rules = [
-        'files' => 'required|image|mimes:jpeg,jpg,png,webP,svg|max:2048',
+        'files' => 'required|image|mimes:jpeg,jpg,png,webp|max:2048',
     ];
 
     public function messages(): array
@@ -57,11 +57,23 @@ class MyCompany extends Component
     {
         $this->validate();
         if ($this->files) {
-            $this->files->storeAs(path: '/companylogos', name: $this->files->getClientOriginalName(), options: 'public');
+            // Naam en extensie bepaalt de server, nooit de bestandsnaam uit de browser
+            $extension = match ($this->files->getMimeType()) {
+                'image/jpeg' => 'jpg',
+                'image/png' => 'png',
+                'image/webp' => 'webp',
+                default => null,
+            };
 
-            $filename = $this->files->getClientOriginalName();
+            if (! $extension) {
+                $this->addError('files', 'Alle bestanden moeten een afbeeldingbestand zijn.');
+                return;
+            }
 
-            \App\Models\Company::where('id',$this->company->id)->update([
+            $filename = \Illuminate\Support\Str::random(40) . '.' . $extension;
+            $this->files->storeAs(path: '/companylogos', name: $filename, options: 'public');
+
+            \App\Models\Company::where('id', Auth::user()->bedrijf_id)->update([
                 'logo' => $filename,
             ]);
 
@@ -91,7 +103,7 @@ class MyCompany extends Component
             ]
         );
 
-            Company::where('id', $this->company->id)->update(
+            Company::where('id', Auth::user()->bedrijf_id)->update(
                 [
                     'straat' => $this->straat,
                     'postcode' => $this->postcode,

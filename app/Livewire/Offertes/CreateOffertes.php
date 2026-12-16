@@ -31,6 +31,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 class CreateOffertes extends Component
 {
 
+    use \App\Livewire\Concerns\ServerSidePricing;
     use HasPanelOptionValidation;
 
 
@@ -65,6 +66,7 @@ class CreateOffertes extends Component
 
     public $project_naam;
 
+    #[\Livewire\Attributes\Locked]
     public $m2 = [];
 
 
@@ -78,6 +80,7 @@ class CreateOffertes extends Component
     public $panelTypes;
     public $panelApplications;
     public $panelLooks;
+    #[\Livewire\Attributes\Locked]
     public $discount = 0;
 
 
@@ -95,6 +98,7 @@ class CreateOffertes extends Component
     public $companyDiscount;
     public $priceRule;
 
+    #[\Livewire\Attributes\Locked]
     public $marge;
     public bool $isSaving = false;
     public $priceRulePrice;
@@ -564,12 +568,15 @@ class CreateOffertes extends Component
             throw $e;
         }
 
+        $this->assertValidPanelChoice();
+        $serverM2 = $this->serverM2(array_keys($this->offerteLines));
+
         $this->isSaving = true;
         $offerte = null;
         $offerteId = null;
         $waterstopsByLineIndex = [];
 
-        DB::transaction(function () use (&$offerte, &$offerteId, &$waterstopsByLineIndex) {
+        DB::transaction(function () use (&$offerte, &$offerteId, &$waterstopsByLineIndex, $serverM2) {
             $latestOfferte = Offerte::orderBy('id', 'desc')->first();
             $currentYear = date('y');
 
@@ -620,7 +627,7 @@ class CreateOffertes extends Component
                     'fillTotaleLengte' => $this->fillTotaleLengte[$index] ?? 0,
                     'aantal' => $this->aantal[$index] ?? 0,
                     'user_id' => Auth::id(),
-                    'm2' => $this->m2[$index] ?? 0,
+                    'm2' => $serverM2[$index],
 
                     'lb' => in_array(1, $selectedOptions) ? ($this->panelValues[$index][1] ?? 0) : 0,
                     'nokafschuining' => in_array(3, $selectedOptions) ? ($this->panelValues[$index][3] ?? 0) : 0,

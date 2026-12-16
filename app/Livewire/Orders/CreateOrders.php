@@ -23,6 +23,7 @@ use App\Livewire\Concerns\HasPanelOptionValidation;
 
 class CreateOrders extends Component
 {
+    use \App\Livewire\Concerns\ServerSidePricing;
     use HasPanelOptionValidation;
 
     public $intaker;
@@ -44,7 +45,9 @@ class CreateOrders extends Component
     public $kerndikte = '';
 
     public $aantal = [];
+    #[\Livewire\Attributes\Locked]
     public $m2 = [];
+    #[\Livewire\Attributes\Locked]
     public $discount = 0;
 
     public $fillTotaleLengte = [];
@@ -76,6 +79,7 @@ class CreateOrders extends Component
 
     public $requested_delivery_date;
 
+    #[\Livewire\Attributes\Locked]
     public $marge = 0;
     public array $panelRenders = [];
     public $locale;
@@ -533,12 +537,15 @@ class CreateOrders extends Component
 
             throw $e;
         }
+        $this->assertValidPanelChoice();
+        $serverM2 = $this->serverM2(array_keys($this->orderLines));
+
         $this->isSaving = true;
         $order = null;
         $orderId = null;
         $waterstopsByLineIndex = [];
 
-        DB::transaction(function () use (&$order, &$orderId, &$waterstopsByLineIndex) {
+        DB::transaction(function () use (&$order, &$orderId, &$waterstopsByLineIndex, $serverM2) {
             $latestOrder = Order::orderBy('id', 'desc')->first();
             $currentYear = date('y');
 
@@ -589,7 +596,7 @@ class CreateOrders extends Component
                     'fillTotaleLengte' => $this->fillTotaleLengte[$index] ?? 0,
                     'aantal' => $this->aantal[$index] ?? 0,
                     'user_id' => Auth::id(),
-                    'm2' => $this->m2[$index] ?? 0,
+                    'm2' => $serverM2[$index],
 
                     'lb' => in_array(1, $selectedOptions) ? ($this->panelValues[$index][1] ?? 0) : 0,
                     'nokafschuining' => in_array(3, $selectedOptions) ? ($this->panelValues[$index][3] ?? 0) : 0,

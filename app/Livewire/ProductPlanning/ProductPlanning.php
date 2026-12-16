@@ -1124,7 +1124,20 @@ class ProductPlanning extends Component
         // Groepeer per order_id zodat we enkel het eerste planningrecord per order pakken
         $ordersGrouped = $plannings->groupBy(fn($planning) => $planning->order_id);
 
-        $tmpDir = storage_path("app/temp_{$zipNamePlural}_" . time());
+        // Resten van eerdere downloads opruimen
+        $leftovers = array_merge(
+            glob(storage_path('app/temp_*'), GLOB_ONLYDIR) ?: [],
+            glob(storage_path('app/private/temp_*')) ?: []
+        );
+        foreach ($leftovers as $leftover) {
+            if (filemtime($leftover) < time() - 600) {
+                is_dir($leftover)
+                    ? \Illuminate\Support\Facades\File::deleteDirectory($leftover)
+                    : @unlink($leftover);
+            }
+        }
+
+        $tmpDir = storage_path("app/private/temp_{$zipNamePlural}_" . \Illuminate\Support\Str::random(32));
         if (!file_exists($tmpDir)) mkdir($tmpDir, 0777, true);
 
         $zip = new \ZipArchive();
@@ -1132,7 +1145,8 @@ class ProductPlanning extends Component
         // ✅ Maak bestandsnaam op basis van start en eind datum
         $start = \Carbon\Carbon::parse($this->printStartDate)->format('d-m-Y');
         $end   = \Carbon\Carbon::parse($this->printEndDate)->format('d-m-Y');
-        $zipFilePath = storage_path("app/{$zipNamePlural}_{$start}_tot_{$end}.zip");
+        $zipName = "{$zipNamePlural}_{$start}_tot_{$end}.zip";
+        $zipFilePath = $tmpDir . '.zip';
 
         if ($zip->open($zipFilePath, \ZipArchive::CREATE) === TRUE) {
             foreach ($ordersGrouped as $orderId => $plannings) {
@@ -1152,7 +1166,9 @@ class ProductPlanning extends Component
             $zip->close();
         }
 
-        return response()->download($zipFilePath)->deleteFileAfterSend(true);
+        \Illuminate\Support\Facades\File::deleteDirectory($tmpDir);
+
+        return response()->download($zipFilePath, $zipName)->deleteFileAfterSend(true);
     }
 
 }

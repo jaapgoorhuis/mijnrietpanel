@@ -232,6 +232,34 @@ class PricingServices
         $document->save();
     }
 
+    // Na het wijzigen van regels met behoud van de prijs per m²: toeslagen opnieuw tellen.
+    // Een toeslag die al op het document stond houdt zijn oude tarief.
+    public function updateTotalsKeepingPrices($document): void
+    {
+        $pricing = $this->calculate($document);
+        $old = $document->surcharges()->get()->keyBy('rule');
+
+        $rows = array_map(function (array $row) use ($old) {
+            if ($existing = $old->get($row['rule'])) {
+                $row['unit_price'] = (float) $existing->unit_price;
+                $row['total'] = round($row['qty'] * $row['unit_price'], 2);
+            }
+
+            return $row;
+        }, $pricing['surcharge_rows']);
+
+        $this->storeSurcharges($document, $rows);
+
+        $surchargesTotal = round(array_sum(array_column($rows, 'total')), 2);
+        $vatBase = $pricing['subtotal'] + $surchargesTotal + $pricing['rule_price'];
+
+        $document->subtotal = $pricing['subtotal'];
+        $document->surcharges_total = $surchargesTotal;
+        $document->vat_total = round($vatBase * 0.21, 2);
+        $document->grand_total = round($vatBase + $document->vat_total, 2);
+        $document->save();
+    }
+
     private function storeSurcharges($document, array $surchargeRows): void
     {
         if ($document instanceof Offerte) {

@@ -50,7 +50,8 @@ class ProfileController extends Controller
 
         Auth::logout();
 
-        $user->delete();
+        // Niet echt wissen: offertes en orders verwijzen naar deze gebruiker
+        $user->forceFill(['is_removed' => 1, 'is_active' => 0, 'remember_token' => null])->save();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

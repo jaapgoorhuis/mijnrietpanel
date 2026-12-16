@@ -107,7 +107,7 @@
                                 </th>
                                 <td class="px-4 py-3">{{$order->project_naam}}</td>
                                 <td class="px-4 py-3">{{$order->intaker}}</td>
-                                <td class="px-4 py-3">@if($order->user->is_active)
+                                <td class="px-4 py-3">@if($order->user?->is_active && $order->user->company)
                                         {{$order->user->company->bedrijfsnaam}}
                                     @else
                                         Gebruiker niet meer actief

@@ -33,6 +33,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 #[AllowDynamicProperties] class ChangeOfferte extends Component
 {
 
+    use \App\Livewire\Concerns\ServerSidePricing;
     use HasPanelOptionValidation;
 
     public bool $isSaving = false;
@@ -53,6 +54,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 
     public $project_naam;
 
+    #[\Livewire\Attributes\Locked]
     public $m2 = [];
 
     public $fillTotaleLengte = ['0'];
@@ -67,6 +69,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
     public $panelTypes;
     public $panelApplications;
     public $panelLooks;
+    #[\Livewire\Attributes\Locked]
     public $discount = 0;
 
 
@@ -84,6 +87,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
     public $priceRule;
     public $offerte;
 
+    #[\Livewire\Attributes\Locked]
     public $marge;
     #[\Livewire\Attributes\Locked]
     public $offerte_id;
@@ -610,13 +614,16 @@ use Barryvdh\DomPDF\Facade\Pdf;
         }
 
         $offerte = Offerte::with(['offerteLines.waterstops', 'user', 'surcharges'])->findOrFail($this->offerte_id);
+        $this->assertValidPanelChoice();
+        $serverM2 = $this->serverM2(array_keys($this->offerteLines), $offerte->offerteLines, (string) $offerte->merk_paneel);
+
         $this->isSaving = true;
         $oldLinePrices = $offerte->offerteLines
             ->values()
             ->mapWithKeys(fn ($line, $index) => [$index => $line->price_per_m2]);
 
 
-        DB::transaction(function () use ($offerte, $oldLinePrices) {
+        DB::transaction(function () use ($offerte, $oldLinePrices, $serverM2) {
             $offerte->update([
                 'klantnaam' => $this->klant_naam,
                 'referentie' => $this->referentie,
@@ -662,7 +669,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
                     'fillTotaleLengte' => $this->fillTotaleLengte[$index] ?? 0,
                     'aantal' => $this->aantal[$index] ?? 0,
                     'user_id' => Auth::id(),
-                    'm2' => $this->m2[$index] ?? 0,
+                    'm2' => $serverM2[$index],
                     'lb' => in_array(1, $selectedOptions) ? ($this->panelValues[$index][1] ?? 0) : 0,
                     'nokafschuining' => in_array(3, $selectedOptions) ? ($this->panelValues[$index][3] ?? 0) : 0,
                     'vrije_ruimte_1' => in_array(4, $selectedOptions) ? ($this->panelValues[$index]['4_1'] ?? 0) : 0,

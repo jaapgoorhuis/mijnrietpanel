@@ -14,7 +14,7 @@
 
                         <h5 class="text-md font-normal text-gray-500 "> Opmerkingen klant:</h5>
                         @if($order->comment)
-                            {!! $order->comment !!}
+                            {!! nl2br(e($order->comment)) !!}
                         @else
                             De klant heeft geen op/aanmerkingen
                        @endif<br/><br/>

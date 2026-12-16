@@ -23,16 +23,22 @@ use Livewire\Component;
 
 class ChangeOrder extends Component
 {
+    use \App\Livewire\Concerns\ServerSidePricing;
     use HasPanelOptionValidation;
     public bool $isSaving = false;
     public $klant_naam, $referentie, $aflever_straat, $aflever_postcode, $aflever_plaats, $aflever_land;
     public $intaker, $rietkleur = 'Old look', $toepassing = 'Dak', $merk_paneel, $kerndikte, $project_naam;
-    public $aantal = [], $m2 = [], $fillTotaleLengte = ['0'], $fillCb = ['0'], $fillLb = ['0'];
+    public $aantal = [], $fillTotaleLengte = ['0'], $fillCb = ['0'], $fillLb = ['0'];
     public $lb = [], $cb = [], $totaleLengte = [], $brands = [], $orderLines = [];
     public $panelTypes;
     public $wandSupliers, $dakSupliers, $werkendeBreedte, $company, $companyDiscount, $priceRule, $order;
+    #[\Livewire\Attributes\Locked]
+    public $m2 = [];
+    #[\Livewire\Attributes\Locked]
     public $discount = 0;
-    public $deletedOrderLines = [], $marge = 0, $exsistingOrderLines, $creator_user;
+    #[\Livewire\Attributes\Locked]
+    public $marge = 0;
+    public $deletedOrderLines = [], $exsistingOrderLines, $creator_user;
 
     #[\Livewire\Attributes\Locked]
     public $order_id;
@@ -582,20 +588,26 @@ class ChangeOrder extends Component
             return $this->redirectLocked();
         }
 
+        $this->assertValidPanelChoice();
+        $serverM2 = $this->serverM2(array_keys($this->orderLines), $order->orderLines, (string) $order->merk_paneel);
+
         $this->isSaving = true;
         $wasConfirmed = $order->status === 'Bevestigd';
 
-        // Verandert kerndikte, marge of korting, dan moet de prijs per m² altijd opnieuw berekend worden
+        // Verandert kerndikte, look, marge of korting, dan moet de prijs per m² altijd opnieuw berekend worden
         $pricingInputsChanged = (string) $order->kerndikte !== (string) $this->kerndikte
+            || (string) ($order->rietkleur ?: 'Old look') !== (string) $this->rietkleur
             || (float) $order->marge !== (float) $this->marge
             || (float) $order->discount !== (float) $this->discount;
         $recalculatePrices = $this->recalculateOrderPrices || $pricingInputsChanged;
+
+        $oldSignature = $this->surchargeSignature($order->orderLines);
 
         $oldLinePrices = $order->orderLines
             ->values()
             ->mapWithKeys(fn ($line, $index) => [$index => $line->price_per_m2]);
 
-        DB::transaction(function () use ($order, $wasConfirmed, $oldLinePrices, $recalculatePrices) {
+        DB::transaction(function () use ($order, $wasConfirmed, $oldLinePrices, $recalculatePrices, $serverM2) {
             $order->update([
                 'klantnaam' => $this->klant_naam,
                 'referentie' => $this->referentie,
@@ -644,7 +656,7 @@ class ChangeOrder extends Component
                     'fillTotaleLengte' => $this->fillTotaleLengte[$index] ?? 0,
                     'aantal' => $this->aantal[$index] ?? 0,
                     'user_id' => Auth::id(),
-                    'm2' => $this->m2[$index] ?? 0,
+                    'm2' => $serverM2[$index],
                     'lb' => in_array(1, $selectedOptions) ? ($this->panelValues[$index][1] ?? 0) : 0,
                     'nokafschuining' => in_array(3, $selectedOptions) ? ($this->panelValues[$index][3] ?? 0) : 0,
                     'vrije_ruimte_1' => in_array(4, $selectedOptions) ? ($this->panelValues[$index]['4_1'] ?? 0) : 0,
@@ -680,6 +692,11 @@ class ChangeOrder extends Component
 
             $order->refresh();
             $order->load(['orderLines.waterstops', 'user', 'orderRules', 'surcharges']);
+        } elseif ($oldSignature !== $this->surchargeSignature($order->orderLines)) {
+            app(\App\Services\PricingServices::class)->updateTotalsKeepingPrices($order);
+
+            $order->refresh();
+            $order->load(['orderLines.waterstops', 'user', 'orderRules', 'surcharges']);
         } else {
             $subtotal = $order->orderLines->sum(fn ($line) => (float) $line->m2 * (float) $line->price_per_m2);
             $surchargesTotal = (float) ($order->surcharges_total ?? 0);
@@ -706,6 +723,19 @@ class ChangeOrder extends Component
 
 
 
+    }
+
+    // Alles op de orderregels waar een toeslag van kan afhangen
+    protected function surchargeSignature($lines): array
+    {
+        return $lines->map(fn ($line) => implode('|', [
+            (int) $line->fillTotaleLengte,
+            (int) $line->aantal,
+            (float) $line->lb > 0 ? 1 : 0,
+            (float) $line->nokafschuining > 0 ? 1 : 0,
+            (float) $line->vrije_ruimte_2 > 0 ? 1 : 0,
+            $line->waterstops->count(),
+        ]))->sort()->values()->all();
     }
 
     public function finishUpdate()
