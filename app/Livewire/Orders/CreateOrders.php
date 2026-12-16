@@ -506,6 +506,11 @@ class CreateOrders extends Component
 
     public function saveOrder()
     {
+        // Dubbelklik: al bezig met opslaan
+        if ($this->isSaving) {
+            return;
+        }
+
         if (! $this->validatePanelOptions()) {
             $this->dispatch(
                 'show-form-error',

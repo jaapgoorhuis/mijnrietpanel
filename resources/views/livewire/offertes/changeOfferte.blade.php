@@ -301,13 +301,20 @@
                             </div>
                         </div>
 
-                        <button wire:loading.attr="disabled" wire:target="saveOfferte" wire:click.prevent="saveOfferte()" @if(!count($this->offerteLines)) disabled @endif class="text-white bg-[#C0A16E] mt-10 hover:bg-[#d1b079] disabled:bg-[#c0a16e99] disabled:cursor-not-allowed hover:cursor-pointer focus:outline-none font-medium rounded-lg text-sm w-full sm:w-auto px-5 py-2.5 text-center">
-                            <div wire:loading wire:target="saveOfferte">
-                                <i class="fa-solid fa-spinner fa-spin"></i>{{ __('messages.Offerte opslaan') }}
-                            </div>
-                            <div wire:loading.attr="hidden" wire:target="saveOfferte">
-                                {{ __('messages.Offerte updaten') }}
-                            </div>
+                        <button
+                            type="button"
+                            wire:click.prevent="saveOfferte"
+                            wire:loading.class="pointer-events-none"
+                            wire:target="saveOfferte"
+                            @disabled($isSaving || !count($this->offerteLines))
+                            class="text-white bg-[#C0A16E] mt-10 hover:bg-[#d1b079] disabled:bg-[#c0a16e99] disabled:cursor-not-allowed hover:cursor-pointer focus:outline-none font-medium rounded-lg text-sm w-full sm:w-auto px-5 py-2.5 text-center"
+                        >
+                            @if($isSaving)
+                                <i class="fa-solid fa-spinner fa-spin"></i>
+                            @else
+                                <i wire:loading wire:target="saveOfferte" class="fa-solid fa-spinner fa-spin"></i>
+                            @endif
+                            {{ __('messages.Offerte updaten') }}
                         </button>
                     </form>
                 </div>

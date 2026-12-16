@@ -264,16 +264,19 @@
                         </div>
 
                         <button
+                            type="button"
                             wire:click.prevent="saveOrder"
+                            wire:loading.class="pointer-events-none"
+                            wire:target="saveOrder"
                             @disabled($isSaving || !count($this->orderLines))
                             class="text-white bg-[#C0A16E] mt-10 hover:bg-[#d1b079] disabled:bg-[#c0a16e99] disabled:cursor-not-allowed hover:cursor-pointer focus:outline-none font-medium rounded-lg text-sm w-full sm:w-auto px-5 py-2.5 text-center"
                         >
                             @if($isSaving)
                                 <i class="fa-solid fa-spinner fa-spin"></i>
-                                {{ __('messages.Order plaatsen') }}
                             @else
-                                {{ __('messages.Order plaatsen') }}
+                                <i wire:loading wire:target="saveOrder" class="fa-solid fa-spinner fa-spin"></i>
                             @endif
+                            {{ __('messages.Order plaatsen') }}
                         </button>
                     </form>
                 </div>

@@ -589,6 +589,11 @@ use Barryvdh\DomPDF\Facade\Pdf;
 
     public function saveOfferte()
     {
+        // Dubbelklik: al bezig met opslaan
+        if ($this->isSaving) {
+            return;
+        }
+
         if (!$this->validatePanelOptions()) {
             $this->dispatch('show-form-error', message: __('messages.form_has_errors'));
             return;
