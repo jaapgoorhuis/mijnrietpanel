@@ -2,6 +2,9 @@
 
 return [
 
+    // Intern adres voor meldingen (nieuwe order, verwijderde order, accountaanvraag)
+    'to_address' => env('MAIL_TO_ADDRESS'),
+
     /*
     |--------------------------------------------------------------------------
     | Default Mailer

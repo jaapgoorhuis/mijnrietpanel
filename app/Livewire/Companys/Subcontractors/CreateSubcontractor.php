@@ -15,6 +15,8 @@ use Livewire\Component;
 
 class CreateSubcontractor extends Component
 {
+    use \App\Livewire\Concerns\AdminOnly;
+
 
 
     public $company_id;

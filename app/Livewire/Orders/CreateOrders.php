@@ -36,6 +36,7 @@ class CreateOrders extends Component
     public $aflever_postcode;
     public $aflever_plaats;
     public $aflever_land;
+    #[\Livewire\Attributes\Locked]
     public $orderId;
     public $rietkleur = 'Old look';
     public $toepassing = 'Dak';
@@ -693,7 +694,7 @@ class CreateOrders extends Component
             ->save(public_path('/storage/orders/order-'.$order->order_id.'.pdf'));
 
 
-        Mail::to(env('MAIL_TO_ADDRESS'))
+        Mail::to(config('mail.to_address'))
             ->send(new sendOrder($order));
 
 

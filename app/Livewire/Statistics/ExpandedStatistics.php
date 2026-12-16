@@ -11,6 +11,8 @@ use Livewire\WithFileUploads;
 
 class ExpandedStatistics extends Component
 {
+    use \App\Livewire\Concerns\AdminOnly;
+
     use WithFileUploads;
 
     public $company;

@@ -17,6 +17,8 @@ use Livewire\Component;
 
 class EditOrders extends Component
 {
+    use \App\Livewire\Concerns\AdminOnly;
+
     public $orderId;
     public $order;
 

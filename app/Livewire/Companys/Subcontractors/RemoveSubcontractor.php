@@ -11,6 +11,8 @@ use Livewire\Component;
 
 class RemoveSubcontractor extends Component
 {
+    use \App\Livewire\Concerns\AdminOnly;
+
     public $subcontractor;
 
     public $company_id;

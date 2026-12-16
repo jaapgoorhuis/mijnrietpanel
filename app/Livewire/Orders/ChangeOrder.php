@@ -32,7 +32,13 @@ class ChangeOrder extends Component
     public $panelTypes;
     public $wandSupliers, $dakSupliers, $werkendeBreedte, $company, $companyDiscount, $priceRule, $order;
     public $discount = 0;
-    public $deletedOrderLines = [], $marge = 0, $order_id, $creator_user_id, $exsistingOrderLines, $creator_user;
+    public $deletedOrderLines = [], $marge = 0, $exsistingOrderLines, $creator_user;
+
+    #[\Livewire\Attributes\Locked]
+    public $order_id;
+
+    #[\Livewire\Attributes\Locked]
+    public $creator_user_id;
     public $priceRulePrice, $saved = false, $requested_delivery_date, $comment;
     public $confirmedOrder = false, $showConfirmModal = false;
     public $selectedPanelOption = [], $panelValues = [], $vrijeruimtePrice, $laybackPrice, $nokafschuiningPrice, $waterstopPrice, $panelImages = [];
@@ -54,6 +60,11 @@ class ChangeOrder extends Component
 
         $this->order_id = $id;
         $this->order = Order::with(['orderLines.waterstops', 'user', 'orderRules', 'surcharges'])->findOrFail($id);
+        \App\Support\DocumentAccess::authorize($this->order);
+
+        if ($this->isLockedForUser($this->order)) {
+            return $this->redirectLocked();
+        }
 
         // Alleen prijsregels van de look van dit document tellen mee voor de melding
         $latestPriceRule = \App\Models\PriceRules::where('look', $this->order->rietkleur ?: 'Old look')
@@ -176,6 +187,21 @@ class ChangeOrder extends Component
             session()->flash('error', 'U heeft geen rechten voor deze pagina');
             return $this->redirect('/dashboard', navigate: true);
         }
+    }
+
+    // Een bevestigde order kan alleen nog door een admin bewerkt worden
+    protected function isLockedForUser(Order $order): bool
+    {
+        return $order->status === 'Bevestigd' && ! Auth::user()->is_admin;
+    }
+
+    protected function redirectLocked()
+    {
+        session()->flash('error', config('app.locale') === 'en'
+            ? 'This order has been confirmed and can no longer be edited.'
+            : 'Deze order is bevestigd en kan niet meer bewerkt worden.');
+
+        return $this->redirect('/orders', navigate: true);
     }
 
     public function render()
@@ -551,6 +577,11 @@ class ChangeOrder extends Component
         }
 
         $order = Order::with(['orderLines.waterstops', 'user', 'orderRules', 'surcharges'])->findOrFail($this->order_id);
+        // Opnieuw controleren: de order kan bevestigd zijn terwijl dit scherm open stond
+        if ($this->isLockedForUser($order)) {
+            return $this->redirectLocked();
+        }
+
         $this->isSaving = true;
         $wasConfirmed = $order->status === 'Bevestigd';
 

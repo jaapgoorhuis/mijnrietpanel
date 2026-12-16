@@ -52,7 +52,7 @@ Route::middleware('auth')->group(function () {
     Route::get('orders/confirm/{id}', \App\Livewire\Orders\EditOrders::class);
     Route::get('orders/remove/{id}', \App\Livewire\Orders\RemoveOrders::class);
     Route::get('orders/edit/{id}', \App\Livewire\Orders\ChangeOrder::class);
-    Route::get('pakketten/{id}', [OrderPakketList::class, 'generate']);
+    Route::get('pakketten/{id}', [OrderPakketList::class, 'generate'])->middleware(\App\Http\Middleware\EnsureRole::class.':admin,production');
 
     Route::get('offertes', \App\Livewire\Offertes\Offertes::class)->name('orders');
     Route::get('offertes/create', \App\Livewire\Offertes\CreateOffertes::class);
@@ -110,9 +110,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/companys/remove/{id}', \App\Livewire\Companys\RemoveCompanys::class);
 
     Route::get('/productPlanning', \App\Livewire\ProductPlanning\ProductPlanning::class)->name('productPlanning');
-    Route::get('/api/orders', [\App\Livewire\ProductPlanning\ProductPlanning::class, 'getOrders']);
+    Route::get('/api/orders', [\App\Livewire\ProductPlanning\ProductPlanning::class, 'getOrders'])
+        ->middleware(\App\Http\Middleware\EnsureRole::class.':admin,production');
 
     Route::get('/product-planning/events', [\App\Livewire\ProductPlanning\ProductPlanning::class, 'events'])
+        ->middleware(\App\Http\Middleware\EnsureRole::class.':admin,production')
         ->name('livewire.product-planning.events');
 
 
@@ -122,7 +124,7 @@ Route::middleware('auth')->group(function () {
         $order->save();
 
         return response()->json(['success' => true]);
-    });
+    })->middleware(\App\Http\Middleware\EnsureRole::class.':admin,production');
 
     Route::get('/accountrequests', \App\Livewire\AccountRequests\AccountRequests::class)->name('accountrequests');
     Route::get('/accountrequests/edit/{id}', \App\Livewire\AccountRequests\EditAccountRequests::class);
@@ -146,12 +148,17 @@ Route::middleware('auth')->group(function () {
     Route::get('/zaaglijst', function () {
 
         return view('pdf.zaaglijsttest');
-    });
+    })->middleware(\App\Http\Middleware\EnsureRole::class.':admin');
 
 
 
     Route::get('/download-order/order-{id}', function($id) {
         $order = Order::where('order_id', $id)->firstOrFail();
+        // Productie mag elke order inzien, klanten alleen die van het eigen bedrijf
+        if (! Auth::user()->is_production_employee) {
+            \App\Support\DocumentAccess::authorize($order);
+        }
+
         $orderLines = OrderLines::where('order_id', $order->id)->get();
 
         // Bepaal of kolommen überhaupt getoond moeten worden
@@ -197,7 +204,8 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::get('/download-offerte/offerte-{id}', function($id) {
-        $offerte = \App\Models\Offerte::where('offerte_id', $id)->first();
+        $offerte = \App\Models\Offerte::where('offerte_id', $id)->firstOrFail();
+        \App\Support\DocumentAccess::authorize($offerte);
         $offerteLines = \App\Models\OfferteLines::where('offerte_id', $offerte->id)->get();
         $showNokafschuining = $offerteLines->where('nokafschuining', '>', 0)->count() > 0;
         $showVrijeRuimte = $offerteLines->where('vrije_ruimte_2', '>', 0)->count() > 0;
@@ -246,21 +254,22 @@ Route::middleware('auth')->group(function () {
             ->updateDocumentPricing($order);
 
         return 'Klaar';
-    });
+    })->middleware(\App\Http\Middleware\EnsureRole::class.':admin');
 
 
 
     Route::get('/download-fabriekslijst/fabrieklijst-{id}', function($id) {
-        $order = Order::where('order_id', $id)->first();
+        $order = Order::where('order_id', $id)->firstOrFail();
 
         Pdf::loadView('pdf.fabriekslijst',['order' => $order])->save(public_path('/storage/fabriekslijst/fabriekslijst-'.$order->order_id.'.pdf'));
 
         $url = public_path('storage/fabriekslijst/fabriekslijst-'.$order->order_id.'.pdf');
 
         return response()->file($url)->setCache(['private' => true, 'no_store' => true]);
-    });
+    })->middleware(\App\Http\Middleware\EnsureRole::class.':admin,production');
 
-    Route::get('download-pakketlijst/pakketlijst-{id}', [OrderPakketList::class, 'generatePdf']);
+    Route::get('download-pakketlijst/pakketlijst-{id}', [OrderPakketList::class, 'generatePdf'])
+        ->middleware(\App\Http\Middleware\EnsureRole::class.':admin,production');
 
 //    Route::get('/download-pakketlijst/pakketlijst-{id}', function($id) {
 //        $order = Order::where('order_id', $id)->first();
@@ -273,14 +282,14 @@ Route::middleware('auth')->group(function () {
 //    });
 
     Route::get('/download-orderlist/inkooporder-{id}', function($id) {
-        $order = Order::where('order_id', $id)->first();
+        $order = Order::where('order_id', $id)->firstOrFail();
         $leverancier = Supliers::where('name', $order->merk_paneel)->first();
         Pdf::loadView('pdf.orderlijst',['order' => $order,'leverancier'=> $leverancier])->save(public_path('/storage/orderlijst/order-'.$order->order_id.'.pdf'));
 
         $url = public_path('storage/orderlijst/order-'.$order->order_id.'.pdf');
 
         return response()->file($url)->setCache(['private' => true, 'no_store' => true]);
-    });
+    })->middleware(\App\Http\Middleware\EnsureRole::class.':admin');
 
     Route::get('/download-bulk-zip', [\App\Http\Controllers\ZipDownloadController::class, 'download'])->name('download.bulk.zip');
 

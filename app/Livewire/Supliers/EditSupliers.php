@@ -15,6 +15,8 @@ use Livewire\Component;
 
 class EditSupliers extends Component
 {
+    use \App\Livewire\Concerns\AdminOnly;
+
     public $name;
     public $suplier_name;
     public $suplier_straat;

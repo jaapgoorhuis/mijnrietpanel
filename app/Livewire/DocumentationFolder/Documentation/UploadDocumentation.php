@@ -14,6 +14,8 @@ use Livewire\WithFileUploads;
 
 class UploadDocumentation extends Component
 {
+    use \App\Livewire\Concerns\AdminOnly;
+
     use WithFileUploads;
 
     public $file;

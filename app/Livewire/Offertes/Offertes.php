@@ -92,9 +92,16 @@ class Offertes extends Component
             'user',
         ])->findOrFail($offerteId);
 
-        $offerte->update([
-            'is_order' => 1,
-        ]);
+        \App\Support\DocumentAccess::authorize($offerte);
+
+        // Atomair claimen: bij twee keer klikken maakt alleen het eerste verzoek een order
+        $claimed = Offerte::where('id', $offerte->id)->where('is_order', 0)->update(['is_order' => 1]);
+
+        if (! $claimed) {
+            session()->flash('error', __('Van deze offerte is al een order gemaakt'));
+
+            return $this->redirect('/offertes', navigate: true);
+        }
 
         $latestOrder = Order::orderBy('id', 'desc')->first();
 

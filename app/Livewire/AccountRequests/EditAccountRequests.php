@@ -15,6 +15,8 @@ use function Spatie\LaravelPdf\Support\pdf;
 
 class EditAccountRequests extends Component
 {
+    use \App\Livewire\Concerns\AdminOnly;
+
     public $users;
 
     public $lang;

@@ -14,6 +14,8 @@ use Intervention\Image\Drivers\Gd\Driver;
 
 class UploadMarketing extends Component
 {
+    use \App\Livewire\Concerns\AdminOnly;
+
     use WithFileUploads;
 
     public $file;

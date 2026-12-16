@@ -17,6 +17,8 @@ use Barryvdh\DomPDF\Facade\Pdf;
 
 class OrderExample extends Component
 {
+    use \App\Livewire\Concerns\AdminOnly;
+
 
 
 

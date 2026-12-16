@@ -10,6 +10,8 @@ use Livewire\WithFileUploads;
 
 class UploadRegulations extends Component
 {
+    use \App\Livewire\Concerns\AdminOnly;
+
     use WithFileUploads;
 
     public $files = [];

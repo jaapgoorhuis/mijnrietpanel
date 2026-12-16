@@ -13,6 +13,8 @@ use Intervention\Image\Encoders\JpegEncoder;
 
 #[AllowDynamicProperties] class UploadDetailCategory extends Component
 {
+    use \App\Livewire\Concerns\AdminOnly;
+
     use WithFileUploads;
 
     public $categories = [];

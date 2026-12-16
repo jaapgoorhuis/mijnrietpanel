@@ -31,15 +31,22 @@ class RemoveOffertes extends Component
         $this->offerteId = Route::current()->parameter('id');
 
         $this->offerte = Offerte::where('id', $this->offerteId)->first();
+        \App\Support\DocumentAccess::authorize($this->offerte);
 
         return view('livewire.offertes.removeOfferte');
     }
 
     public function deleteOfferte($id) {
-        Offerte::where('id', $id)->delete();
+        $offerte = Offerte::findOrFail($id);
+        \App\Support\DocumentAccess::authorize($offerte);
+
+        // Een offerte waar al een order van gemaakt is, mag alleen een admin verwijderen
+        abort_if($offerte->is_order && ! auth()->user()->is_admin, 403);
+
+        $offerte->delete();
         OfferteLines::where('offerte_id', $id)->delete();
 
-        session()->flash('success','De offerte #'.$this->offerte->offerte_id.' is verwijderd');
+        session()->flash('success','De offerte #'.$offerte->offerte_id.' is verwijderd');
 
         return $this->redirect('/offertes', navigate: true);
     }

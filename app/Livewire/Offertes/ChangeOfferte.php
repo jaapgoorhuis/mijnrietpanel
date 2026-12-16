@@ -85,7 +85,9 @@ use Barryvdh\DomPDF\Facade\Pdf;
     public $offerte;
 
     public $marge;
+    #[\Livewire\Attributes\Locked]
     public $offerte_id;
+    #[\Livewire\Attributes\Locked]
     public $creator_user_id;
     public $creator_user;
     public $exsistingOfferteLines;
@@ -115,6 +117,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
         }
         $this->offerte_id = $id;
         $offerte = Offerte::findOrFail($id);
+        \App\Support\DocumentAccess::authorize($offerte);
 
         // Alleen prijsregels van de look van dit document tellen mee voor de melding
         $latestPriceRule = \App\Models\PriceRules::where('look', $offerte->rietkleur ?: 'Old look')

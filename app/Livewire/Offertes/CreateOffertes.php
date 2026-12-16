@@ -45,6 +45,7 @@ class CreateOffertes extends Component
     public int $receivedRenders = 0;
     public int $rendersReceived = 0;
     public $intaker;
+    #[\Livewire\Attributes\Locked]
     public $offerteId;
     public $offerte;
 

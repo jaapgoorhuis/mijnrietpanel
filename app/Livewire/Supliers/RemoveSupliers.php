@@ -11,6 +11,8 @@ use Livewire\Component;
 
 class RemoveSupliers extends Component
 {
+    use \App\Livewire\Concerns\AdminOnly;
+
     public $suplier;
 
 

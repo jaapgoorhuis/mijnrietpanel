@@ -19,6 +19,8 @@ use Spatie\LaravelPdf\Facades\Pdf;
 
 class RemoveOrders extends Component
 {
+    use \App\Livewire\Concerns\AdminOnly;
+
 
     public $orderId;
 
@@ -47,7 +49,7 @@ class RemoveOrders extends Component
         OrderRules::where('order_id', $id)->delete();
 
        session()->flash('success','De order #'.$this->order->order_id.' is verwijderd');
-       Mail::to(env('MAIL_TO_ADDRESS'))->send(new orderRemoved($this->order));
+       Mail::to(config('mail.to_address'))->send(new orderRemoved($this->order));
 
        return $this->redirect('/orders', navigate: true);
 

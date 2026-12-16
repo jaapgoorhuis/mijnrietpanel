@@ -12,6 +12,8 @@ use Livewire\Component;
 
 class RemoveAccountRequests extends Component
 {
+    use \App\Livewire\Concerns\AdminOnly;
+
     public $user;
 
 

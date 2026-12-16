@@ -11,6 +11,8 @@ use function Spatie\LaravelPdf\Support\pdf;
 
 class AccountRequests extends Component
 {
+    use \App\Livewire\Concerns\AdminOnly;
+
     public $users;
 
     public $company_id;

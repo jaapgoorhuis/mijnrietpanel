@@ -11,6 +11,8 @@ use Livewire\Component;
 
 class Supliers extends Component
 {
+    use \App\Livewire\Concerns\AdminOnly;
+
     public $supliers;
 
 

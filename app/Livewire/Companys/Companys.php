@@ -11,6 +11,8 @@ use function Spatie\LaravelPdf\Support\pdf;
 
 class Companys extends Component
 {
+    use \App\Livewire\Concerns\AdminOnly;
+
     public $companys;
     public function render()
     {

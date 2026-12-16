@@ -119,6 +119,8 @@ class Orders extends Component
 
     public function generatePdf($order_id)
     {
+        abort_unless(\App\Support\DocumentAccess::isStaff(Auth::user()), 403);
+
         // Haal orderlines
         $order = Order::where('id', $order_id)->first();
         $orderlines = OrderLines::where('order_id', $order_id)->get()->toArray();
