@@ -216,7 +216,6 @@ class CreateOrders extends Component
     public function updateTotaleLengte($index)
     {
         $this->totaleLengte[$index] = $this->fillTotaleLengte[$index] ?: '';
-        $this->normalizePanelOptions((int) $index);
         $this->updateM2($index);
     }
 
@@ -507,9 +506,6 @@ class CreateOrders extends Component
 
     public function saveOrder()
     {
-        // Eerst normaliseren
-        $this->normalizePanelOptions();
-
         if (! $this->validatePanelOptions()) {
             $this->dispatch(
                 'show-form-error',

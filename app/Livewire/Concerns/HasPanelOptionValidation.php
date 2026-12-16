@@ -183,14 +183,7 @@ trait HasPanelOptionValidation
                 "panelValues.$index.4_2",
                 __('messages.De vrije ruimte valt buiten het element (start + breedte mag niet groter zijn dan de elementlengte)')
             );
-
-            // === NIEUWE CLAMPING: voorkom dat het veld te groot wordt tijdens typen ===
-            $maxStart = $length - $vrijeRuimteBreedte - 1; // minimaal 1mm speling
-            if ($maxStart < 0) $maxStart = 0;
-
-            if ($vrijeRuimteStart > $maxStart) {
-                $this->panelValues[$index]['4_1'] = $maxStart;
-            }
+            // Alleen melden, nooit de waarde aanpassen: de lengte kan nog half getypt zijn
         }
     }
 
@@ -218,6 +211,15 @@ trait HasPanelOptionValidation
             // Voor nu even uit laten staan:
             // $this->panelValues[$index]['4_1'] = $max;
         }
+    }
+
+    // Na het wijzigen van de elementlengte alleen valideren. Niet normaliseren: een half getypte
+    // lengte (1400 op weg naar 14000) zou anders vrije ruimte en waterstops verschuiven.
+    public function panelLengthChanged(int $index): void
+    {
+        $this->syncTotaleLengteFromFill();
+        $this->validatePanelLengthLive($index);
+        $this->validatePanelOptionsLive($index);
     }
 
     public function normalizePanelOptions(?int $index = null): void

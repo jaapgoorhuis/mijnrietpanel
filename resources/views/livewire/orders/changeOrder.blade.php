@@ -251,7 +251,7 @@
                                         min="500"
                                         max="14500"
                                         wire:model.live.debounce.400ms="fillTotaleLengte.{{$index}}"
-                                        wire:blur="normalizePanelOptions({{$index}})"
+                                        wire:blur="panelLengthChanged({{$index}})"
                                         name="fillTotaleLengte"
                                         id="fillTotaleLengte"
                                         class="focus:border-b-[#C0A16E] block py-2.5 px-0 w-full text-md text-gray-900 border-0 border-b-2 border-gray-300 appearance-none dark:text-gray-900 dark:border-gray-600 focus:outline-none focus:ring-0"

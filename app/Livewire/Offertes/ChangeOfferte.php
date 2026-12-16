@@ -303,7 +303,6 @@ use Barryvdh\DomPDF\Facade\Pdf;
     public function updateTotaleLengte($index)
     {
         $this->totaleLengte[$index] = $this->fillTotaleLengte[$index] ?: '0';
-        $this->normalizePanelOptions((int) $index);
         $this->updateM2($index);
     }
 
@@ -342,12 +341,12 @@ use Barryvdh\DomPDF\Facade\Pdf;
     public function removeOfferteLine($index)
     {
         if (isset($this->exsistingOfferteLines[$index])) {
-            $this->deleteOfferteLines[] = $this->exsistingOfferteLines[$index]->id;
+            $this->deletedOrderLines[] = $this->exsistingOfferteLines[$index]->id;
         }
 
         foreach ([
                      'offerteLines', 'totaleLengte', 'aantal', 'lb', 'cb', 'fillCb', 'fillLb',
-                     'totaleLengte', 'm2', 'panelValues', 'selectedPanelOption', 'panelImages', 'waterstopEnabled'
+                     'fillTotaleLengte', 'm2', 'panelValues', 'selectedPanelOption', 'panelImages', 'waterstopEnabled'
                  ] as $property) {
             unset($this->{$property}[$index]);
             $this->{$property} = array_values($this->{$property});
@@ -587,10 +586,6 @@ use Barryvdh\DomPDF\Facade\Pdf;
 
     public function saveOfferte()
     {
-        $this->fillTotaleLengte = array_values(array_filter($this->fillTotaleLengte, fn($v) => $v !== ''));
-
-        $this->normalizePanelOptions();
-
         if (!$this->validatePanelOptions()) {
             $this->dispatch('show-form-error', message: __('messages.form_has_errors'));
             return;

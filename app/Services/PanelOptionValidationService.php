@@ -43,9 +43,9 @@ class PanelOptionValidationService
 
             $panelValues[$index] = $this->defaultPanelValues($panelValues[$index] ?? []);
 
+            // Een (tijdelijk) ongeldige lengte mag de gekozen opties en waterstops niet wissen,
+            // bijv. tijdens het typen van een nieuwe lengte. validate() blokkeert het opslaan.
             if (! $this->hasValidPanelLength($length)) {
-                $selectedPanelOption[$index] = [];
-                $panelValues[$index]['waterstops'] = [];
                 continue;
             }
 

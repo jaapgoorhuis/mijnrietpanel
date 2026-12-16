@@ -536,9 +536,6 @@ class CreateOffertes extends Component
 
     public function saveOfferte()
     {
-        // Eerst normaliseren
-        $this->normalizePanelOptions();
-
         if (! $this->validatePanelOptions()) {
             $this->dispatch(
                 'show-form-error',

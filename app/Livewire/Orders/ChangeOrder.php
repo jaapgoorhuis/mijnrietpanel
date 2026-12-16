@@ -246,7 +246,6 @@ class ChangeOrder extends Component
     public function updateTotaleLengte($index)
     {
         $this->totaleLengte[$index] = $this->fillTotaleLengte[$index] ?: '0';
-        $this->normalizePanelOptions((int) $index);
         $this->updateM2($index);
     }
 
@@ -531,10 +530,6 @@ class ChangeOrder extends Component
 
     public function saveOrder()
     {
-        $this->fillTotaleLengte = array_values(array_filter($this->fillTotaleLengte, fn ($v) => $v !== ''));
-
-        $this->normalizePanelOptions();
-
         if (! $this->validatePanelOptions()) {
             $this->dispatch('show-form-error', message: __('messages.form_has_errors'));
             return;
