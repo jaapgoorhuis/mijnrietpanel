@@ -165,7 +165,7 @@
                                             </li>
                                             @endadmin
                                             <li>
-                                                <a class="block py-2 px-4 hover:bg-gray-100" href="{{asset('/download-order/order-'.$order->order_id)}}" target="_blank">
+                                                <a class="block py-2 px-4 hover:bg-gray-100" href="{{asset('/download-order/order-'.$order->order_id)}}?v={{ time() }}" target="_blank">
                                                     <i class="fa-solid fa-download"></i>{{ __('messages.Order downloaden') }}
                                                 </a>
                                             </li>
@@ -176,7 +176,7 @@
                                                         style="background-color:#e9eaeb; color:#b5aeae; cursor: not-allowed;"
                                                     href="javascript:void(0)"
                                                     @else
-                                                        href="{{ asset('/download-pakketlijst/pakketlijst-'.$order->order_id) }}"
+                                                        href="{{ asset('/download-pakketlijst/pakketlijst-'.$order->order_id) }}?v={{ time() }}"
                                                     target="_blank"
                                                     @endif
                                                     class="block py-2 px-4 hover:bg-gray-100"
@@ -190,7 +190,7 @@
                                                         style="background-color:#e9eaeb; color:#b5aeae; cursor: not-allowed;"
                                                     href="javascript:void(0)"
                                                     @else
-                                                        href="{{ asset('/download-fabriekslijst/fabrieklijst-'.$order->order_id) }}"
+                                                        href="{{ asset('/download-fabriekslijst/fabrieklijst-'.$order->order_id) }}?v={{ time() }}"
                                                     target="_blank"
                                                     @endif
                                                     class="block py-2 px-4 hover:bg-gray-100"
@@ -206,7 +206,7 @@
                                                         style="background-color:#e9eaeb; color:#b5aeae; cursor: not-allowed;"
                                                     href="javascript:void(0)"
                                                     @else
-                                                        href="{{ asset('/download-orderlist/inkooporder-'.$order->order_id) }}"
+                                                        href="{{ asset('/download-orderlist/inkooporder-'.$order->order_id) }}?v={{ time() }}"
                                                     target="_blank"
                                                     @endif
                                                     class="block py-2 px-4 hover:bg-gray-100"

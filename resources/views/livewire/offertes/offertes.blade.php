@@ -153,7 +153,7 @@
                                         <ul class="py-1 text-sm text-gray-700 " aria-labelledby="{{$offerte->id}}-dropdown-button">
 
                                             <li>
-                                                <a class="block py-2 px-4 hover:bg-gray-100" href="{{asset('/download-offerte/offerte-'.$offerte->offerte_id)}}" target="_blank">
+                                                <a class="block py-2 px-4 hover:bg-gray-100" href="{{asset('/download-offerte/offerte-'.$offerte->offerte_id)}}?v={{ time() }}" target="_blank">
                                                     <i class="fa-solid fa-download"></i> {{ __('messages.Offerte downloaden') }}
                                                 </a>
                                             </li>

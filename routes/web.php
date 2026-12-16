@@ -183,7 +183,7 @@ Route::middleware('auth')->group(function () {
 
             $url = public_path("storage/orders/order-$order->order_id.pdf");
 
-            return response()->file($url);
+            return response()->file($url)->setCache(['private' => true, 'no_store' => true]);
         }
 
         else {
@@ -222,7 +222,7 @@ Route::middleware('auth')->group(function () {
 
 
             $url = public_path('storage/offertes/offerte-' . $offerte->offerte_id . '.pdf');
-            return response()->file($url);
+            return response()->file($url)->setCache(['private' => true, 'no_store' => true]);
         }
         else {
             session()->flash('error', 'De offerte heeft geen kerndikte, pas deze aan');
@@ -254,7 +254,7 @@ Route::middleware('auth')->group(function () {
 
         $url = public_path('storage/fabriekslijst/fabriekslijst-'.$order->order_id.'.pdf');
 
-        return response()->file($url);
+        return response()->file($url)->setCache(['private' => true, 'no_store' => true]);
     });
 
     Route::get('download-pakketlijst/pakketlijst-{id}', [OrderPakketList::class, 'generatePdf']);
@@ -276,7 +276,7 @@ Route::middleware('auth')->group(function () {
 
         $url = public_path('storage/orderlijst/order-'.$order->order_id.'.pdf');
 
-        return response()->file($url);
+        return response()->file($url)->setCache(['private' => true, 'no_store' => true]);
     });
 
     Route::get('/download-bulk-zip', [\App\Http\Controllers\ZipDownloadController::class, 'download'])->name('download.bulk.zip');
