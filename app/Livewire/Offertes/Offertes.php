@@ -123,7 +123,8 @@ class Offertes extends Component
             'merk_paneel' => $offerte->merk_paneel,
             'kerndikte' => $offerte->kerndikte,
             'intaker' => $offerte->intaker,
-            'user_id' => Auth::user()->id,
+            // Order blijft van degene van wie de offerte is, ook als een ander (bijv. een admin) hem omzet
+            'user_id' => $offerte->user_id,
             'status' => 'Ongepland',
             'order_id' => $orderId,
             'discount' => $offerte->discount,
@@ -210,7 +211,7 @@ class Offertes extends Component
             'showVrijeRuimte' => $showVrijeRuimte,
         ])->save(public_path('/storage/orders/order-' . $orderId . '.pdf'));
 
-        Mail::to(Auth::user()->email)->send(new sendOfferteToOrder($order));
+        Mail::to($offerte->user->email)->send(new sendOfferteToOrder($order));
 
         session()->flash('success', __('Er is een order aangemaakt van deze offerte'));
 
