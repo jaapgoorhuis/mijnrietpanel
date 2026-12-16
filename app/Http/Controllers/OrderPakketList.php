@@ -19,14 +19,32 @@ class OrderPakketList extends Controller
         ])
             ->where('order_id', $order_id)
             ->firstOrFail();
+        $pakketten = self::buildPakketten($order);
+
+        // -----------------------------
+        // PDF genereren en tonen in browser
+        // -----------------------------
+        $pdf = PDF::loadView('pdf.pakketlijst', [
+            'order' => $order,
+            'pakketten' => $pakketten
+        ]);
+
+        $filename = 'pakketlijst-' . $order_id . '.pdf';
+
+        return $pdf->stream($filename); // opent direct in nieuw tabblad
+    }
+
+    // Ook gebruikt door de zip-download in de planning (OrderPdfService)
+    public static function buildPakketten(Order $order): array
+    {
         $orderlines = $order->orderLines;
 
         $dikte = intval(str_replace( 'mm', '', $order->kerndikte)) + 30;
 
         $maxDikte = 1220;
 
-        if (empty($orderlines)) {
-            abort(404, 'Geen orderlines gevonden voor deze order.');
+        if ($orderlines->isEmpty()) {
+            return [];
         }
 
         // -----------------------------
@@ -114,16 +132,6 @@ class OrderPakketList extends Controller
             $pakketten[] = $current;
         }
 
-        // -----------------------------
-        // PDF genereren en tonen in browser
-        // -----------------------------
-        $pdf = PDF::loadView('pdf.pakketlijst', [
-            'order' => $order,
-            'pakketten' => $pakketten
-        ]);
-
-        $filename = 'pakketlijst-' . $order_id . '.pdf';
-
-        return $pdf->stream($filename); // opent direct in nieuw tabblad
+        return $pakketten;
     }
 }

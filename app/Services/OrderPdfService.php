@@ -21,7 +21,7 @@ class OrderPdfService
                 $view = 'pdf.pakketlijst';
                 $data = [
                     'order' => $order,
-                    'pakketten' => self::generatePakketten($order)
+                    'pakketten' => \App\Http\Controllers\OrderPakketList::buildPakketten($order)
                 ];
                 break;
 
@@ -44,6 +44,7 @@ class OrderPdfService
                     'showVrijeRuimte' => $orderLines->where('vrije_ruimte_2', '>', 0)->count() > 0,
                     'showLb' => $orderLines->where('lb', '>', 0)->count() > 0,
                     'showCb' => $orderLines->where('fillCb', '>', 0)->count() > 0,
+                    'showWaterstop' => $order->orderLines->contains(fn ($line) => $line->waterstops->isNotEmpty() || $line->waterstop_type),
                     'company' => $order->company,
                     'kerndikte' => $order->kerndikte,
                 ];
@@ -52,70 +53,5 @@ class OrderPdfService
 
         $pdf = Pdf::loadView($view, $data);
         return $pdf->output();
-    }
-
-    /**
-     * Pakketlogica voor pakketlijst
-     */
-    private static function generatePakketten(Order $order): array
-    {
-        $dikte = intval(str_replace('mm', '', $order->kerndikte)) + 30;
-        $orderlines = $order->orderLines->toArray();
-        $maxDikte = 1220;
-
-        if (empty($orderlines)) {
-            return [];
-        }
-
-        $groepen = [];
-        foreach ($orderlines as $line) {
-            $groepen[$line['fillTotaleLengte']][] = $line;
-        }
-        krsort($groepen);
-
-        $pakketten = [];
-        $leftovers = [];
-
-        foreach ($groepen as $lengte => $lines) {
-            $items = [];
-            foreach ($lines as $l) {
-                $cb = $l['fillCb'] ?? 0;
-                for ($i = 0; $i < $l['aantal']; $i++) {
-                    $items[] = ['id' => $l['id'], 'dikte' => $dikte, 'lengte' => $lengte, 'cb' => $cb];
-                }
-            }
-
-            $diktePerItem = $items[0]['dikte'];
-            $perPakket = intdiv($maxDikte, $diktePerItem);
-            $vollPakketten = intdiv(count($items), $perPakket);
-
-            for ($i = 0; $i < $vollPakketten; $i++) {
-                $pakket = array_splice($items, 0, $perPakket);
-                usort($pakket, fn($a, $b) => $b['lengte'] <=> $a['lengte']);
-                $pakketten[] = $pakket;
-            }
-
-            if (count($items) > 0) {
-                $leftovers = array_merge($leftovers, $items);
-            }
-        }
-
-        $current = [];
-        $currentDikte = 0;
-        usort($leftovers, fn($a, $b) => $b['lengte'] <=> $a['lengte']);
-        foreach ($leftovers as $item) {
-            if ($currentDikte + $item['dikte'] > $maxDikte) {
-                $pakketten[] = $current;
-                $current = [];
-                $currentDikte = 0;
-            }
-            $current[] = $item;
-            $currentDikte += $item['dikte'];
-        }
-        if (!empty($current)) {
-            $pakketten[] = $current;
-        }
-
-        return $pakketten;
     }
 }
