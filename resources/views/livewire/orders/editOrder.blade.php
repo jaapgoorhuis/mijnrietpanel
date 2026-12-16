@@ -94,6 +94,34 @@
                             + Extra prijsregel toevoegen
                         </button>
 
+                        @if($priceComparison && $priceComparison['differs'])
+                            @php
+                                $euro = fn ($bedrag) => '€ ' . number_format($bedrag, 2, ',', '.');
+                                $verschil = $priceComparison['new']['total'] - $priceComparison['old']['total'];
+                            @endphp
+                            <div class="border border-gray-200 rounded-lg p-3 mb-4 text-left">
+                                <strong>De prijzen zijn gewijzigd sinds deze order is berekend.</strong>
+                                <p class="text-sm text-gray-500 mb-2">Met welke prijs wil je de order bevestigen? Bedragen zijn incl. 21% btw, zonder de extra prijsregels hierboven.</p>
+
+                                <label class="flex items-center border border-gray-200 rounded-lg p-3 mb-2 hover:cursor-pointer">
+                                    <input type="radio" wire:model="priceChoice" value="old" name="priceChoice">
+                                    <span style="margin-left:10px;">
+                                        Oude prijs houden: <strong>{{ $euro($priceComparison['old']['total']) }}</strong>
+                                    </span>
+                                </label>
+
+                                <label class="flex items-center border border-gray-200 rounded-lg p-3 hover:cursor-pointer">
+                                    <input type="radio" wire:model="priceChoice" value="new" name="priceChoice">
+                                    <span style="margin-left:10px;">
+                                        Nieuwe prijs gebruiken: <strong>{{ $euro($priceComparison['new']['total']) }}</strong>
+                                        ({{ $verschil >= 0 ? '+' : '-' }} {{ $euro(abs($verschil)) }})
+                                    </span>
+                                </label>
+
+                                <div class="text-red-500 text-sm mt-2">@error('priceChoice') {{ $message }} @enderror</div>
+                            </div>
+                        @endif
+
                         <br/>
                         <div class="relative z-0 w-full mb-5 group">
                             <label for="requested_delivery_date" class="text-gray-400">Leverdatum orderbevestiging naar klant:</label>

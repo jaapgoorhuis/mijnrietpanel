@@ -13,7 +13,6 @@ use App\Services\PricingServices;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Route;
 use Livewire\Component;
 
 class EditOrders extends Component
@@ -38,14 +37,20 @@ class EditOrders extends Component
 
     public $rietpanel_comment;
 
-    public function mount()
+    // Vergelijking tussen de prijs van de order en de prijs volgens de huidige prijsregels/toeslagen
+    public ?array $priceComparison = null;
+
+    // 'old' = prijs van de order behouden, 'new' = huidige prijzen gebruiken
+    public $priceChoice = null;
+
+    public function mount($id)
     {
         if (! Auth::user()->is_admin) {
             session()->flash('error', 'U heeft geen rechten voor deze pagina');
             return $this->redirect('/dashboard', navigate: true);
         }
 
-        $this->orderId = Route::current()->parameter('id');
+        $this->orderId = $id;
 
         $this->order = Order::with([
             'Suplier',
@@ -60,6 +65,63 @@ class EditOrders extends Component
         $this->existing_purchage_order_email = $this->order->Suplier->suplier_email;
         $this->existing_purchage_order_suplier = $this->order->Suplier->suplier_name;
         $this->new_purchage_order_email = $this->order->Suplier->suplier_email;
+        $this->priceComparison = $this->comparePrices();
+    }
+
+    /**
+     * Rekent de order proef na met de huidige prijzen. Er wordt niets opgeslagen.
+     */
+    protected function comparePrices(): array
+    {
+        $load = fn () => Order::with(['user', 'orderLines.waterstops', 'orderRules', 'surcharges'])
+            ->findOrFail($this->order->id);
+
+        $order = $load();
+
+        // Zonder opgeslagen prijs valt er niets te behouden: dan altijd berekenen
+        $canKeep = $order->orderLines->isNotEmpty()
+            && $order->orderLines->every(fn ($line) => (float) $line->price_per_m2 > 0);
+
+        $summary = function (Order $order) {
+            $excl = (float) $order->subtotal + (float) $order->surcharges_total + (float) $order->orderRules->sum('price');
+
+            return [
+                'subtotal' => round((float) $order->subtotal, 2),
+                'surcharges' => round((float) $order->surcharges_total, 2),
+                'total' => round($excl * 1.21, 2),
+            ];
+        };
+
+        $old = $summary($order);
+
+        DB::beginTransaction();
+
+        try {
+            app(PricingServices::class)->updateDocumentPricing($order);
+            $new = $summary($load());
+        } finally {
+            DB::rollBack();
+        }
+
+        return [
+            'can_keep' => $canKeep,
+            'differs' => $canKeep
+                && (abs($old['subtotal'] - $new['subtotal']) > 0.01 || abs($old['surcharges'] - $new['surcharges']) > 0.01),
+            'old' => $old,
+            'new' => $new,
+        ];
+    }
+
+    protected function priceChoiceMissing(): bool
+    {
+        if (($this->priceComparison['differs'] ?? false) && ! in_array($this->priceChoice, ['old', 'new'], true)) {
+            $this->currentModal = 'first';
+            $this->addError('priceChoice', 'De prijzen zijn gewijzigd. Kies met welke prijs je de order bevestigt.');
+
+            return true;
+        }
+
+        return false;
     }
 
     public function render()
@@ -105,6 +167,10 @@ class EditOrders extends Component
     {
         $this->validate();
 
+        if ($this->priceChoiceMissing()) {
+            return;
+        }
+
         $this->currentModal = 'next';
     }
 
@@ -120,9 +186,19 @@ class EditOrders extends Component
 
     public function updateOrder($id)
     {
+        // Opnieuw vergelijken: er kan een prijs gewijzigd zijn terwijl dit scherm open stond
+        $this->priceComparison = $this->comparePrices();
+
+        if ($this->priceChoiceMissing()) {
+            return;
+        }
+
+        $recalculate = ! $this->priceComparison['can_keep']
+            || ($this->priceComparison['differs'] && $this->priceChoice === 'new');
+
         $claimed = false;
 
-        DB::transaction(function () use (&$claimed) {
+        DB::transaction(function () use (&$claimed, $recalculate) {
             // Alleen de eerste aanroep mag doorgaan; dubbele klikken/verzoeken vallen hier af
             // (voorkomt dat alle mails en prijsregels meerdere keren verstuurd/aangemaakt worden).
             $claimed = Order::where('id', $this->order->id)
@@ -172,7 +248,17 @@ class EditOrders extends Component
 
             $freshOrder->refresh();
 
-            app(PricingServices::class)->updateDocumentPricing($freshOrder);
+            if ($recalculate) {
+                app(PricingServices::class)->updateDocumentPricing($freshOrder);
+            } else {
+                // Prijzen en toeslagen blijven staan, alleen de prijsregels van het bevestigen tellen erbij op
+                $freshOrder->load('orderRules');
+
+                $excl = (float) $freshOrder->subtotal + (float) $freshOrder->surcharges_total + (float) $freshOrder->orderRules->sum('price');
+                $freshOrder->vat_total = round($excl * 0.21, 2);
+                $freshOrder->grand_total = round($excl + $freshOrder->vat_total, 2);
+                $freshOrder->save();
+            }
         });
 
         if (! $claimed) {
