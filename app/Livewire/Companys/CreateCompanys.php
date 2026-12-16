@@ -16,6 +16,8 @@ use function Spatie\LaravelPdf\Support\pdf;
 
 class CreateCompanys extends Component
 {
+    use \App\Livewire\Concerns\AdminOnly;
+
     public $companys;
     public $bedrijfsnaam;
     public $architect_bureau = 0;

@@ -12,6 +12,8 @@ use Livewire\Component;
 
 class RemoveSurcharges extends Component
 {
+    use \App\Livewire\Concerns\AdminOnly;
+
     public $surcharge;
 
 

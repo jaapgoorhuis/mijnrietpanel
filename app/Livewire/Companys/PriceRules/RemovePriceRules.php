@@ -11,6 +11,8 @@ use Livewire\Component;
 
 class RemovePriceRules extends Component
 {
+    use \App\Livewire\Concerns\AdminOnly;
+
     public $priceRule;
 
 

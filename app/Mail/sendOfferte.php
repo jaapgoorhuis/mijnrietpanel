@@ -72,7 +72,7 @@ class sendOfferte extends Mailable
     {
         if($this->offerte->lang === 'en') {
             return [
-                Attachment::fromPath('https://my.rietpanel.com/public/storage/offertes/offerte-'.$this->offerte_id.'.pdf')
+                Attachment::fromPath(public_path('/storage/offertes/offerte-'.$this->offerte_id.'.pdf'))
                     ->as('offerte-'.$this->offerte_id.'.pdf')
                     ->withMime('application/pdf'),
 

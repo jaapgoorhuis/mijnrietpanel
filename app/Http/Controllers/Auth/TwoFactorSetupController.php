@@ -26,6 +26,11 @@ class TwoFactorSetupController extends Controller
             return redirect()->route('login');
         }
 
+        // Is 2FA al ingesteld, dan nooit het geheim of de QR-code opnieuw tonen
+        if ($user->two_factor_enabled && !empty($user->two_factor_secret)) {
+            return redirect()->route('2fa.verify');
+        }
+
         $google2fa = new Google2FA();
 
         if (empty($user->two_factor_secret)) {
@@ -62,8 +67,12 @@ class TwoFactorSetupController extends Controller
 
         $user = User::find($userId);
 
-        if (!$user) {
+        if (!$user || !$user->is_admin || empty($user->two_factor_secret)) {
             return redirect()->route('login');
+        }
+
+        if ($user->two_factor_enabled) {
+            return redirect()->route('2fa.verify');
         }
 
         $google2fa = new Google2FA();

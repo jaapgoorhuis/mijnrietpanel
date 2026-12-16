@@ -27,7 +27,7 @@ class TwoFactorController extends Controller
 
         $user = User::find(session('2fa_user_id'));
 
-        if (!$user) {
+        if (!$user || !$user->two_factor_enabled || empty($user->two_factor_secret)) {
             return redirect()->route('login');
         }
 

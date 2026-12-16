@@ -13,6 +13,8 @@ use function Spatie\LaravelPdf\Support\pdf;
 
 class CompanyUsers extends Component
 {
+    use \App\Livewire\Concerns\AdminOnly;
+
     public $users;
 
     public $company_id;

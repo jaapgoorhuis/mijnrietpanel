@@ -15,6 +15,8 @@ use Livewire\Component;
 
 class CreateSurcharges extends Component
 {
+    use \App\Livewire\Concerns\AdminOnly;
+
 
 
     public $condition = '0';

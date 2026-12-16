@@ -5,6 +5,9 @@
 
     RewriteEngine On
 
+    # PDF's van offertes en orders lopen via de app (met inloggen), nooit direct
+    RewriteRule ^storage/(orders|offertes|orderlijst|fabriekslijst|pakketlijst)(/|$) - [F,L,NC]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

@@ -16,6 +16,8 @@ use Livewire\Component;
 
 class CreatePriceRules extends Component
 {
+    use \App\Livewire\Concerns\AdminOnly;
+
     public $user;
     public $priceRules;
     public $company_id;

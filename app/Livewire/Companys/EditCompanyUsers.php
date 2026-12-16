@@ -14,6 +14,8 @@ use function Spatie\LaravelPdf\Support\pdf;
 
 class EditCompanyUsers extends Component
 {
+    use \App\Livewire\Concerns\AdminOnly;
+
     public $users;
     public $lang;
     public $company_id;

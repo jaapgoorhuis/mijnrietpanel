@@ -5,6 +5,14 @@
 
     RewriteEngine On
 
+    # Nooit direct serveren: logs, broncode, configuratie en documenten van klanten.
+    # PDF's van offertes en orders lopen via de app (met inloggen).
+    RewriteRule ^(app|bootstrap|config|database|routes|tests|forlive|resources/views)(/|$) - [F,L,NC]
+    RewriteRule ^storage/(logs|framework|app/private)(/|$) - [F,L,NC]
+    RewriteRule ^(public/)?storage/(app/public/)?(orders|offertes|orderlijst|fabriekslijst|pakketlijst)(/|$) - [F,L,NC]
+    RewriteRule ^(composer\.(json|lock)|package(-lock)?\.json|artisan|phpunit\.xml|vite\.config\.js|tailwind\.config\.js|postcss\.config\.js|README\.md|CHANGELOG\.md)$ - [F,L,NC]
+    RewriteRule \.(log|sql|bak|env)$ - [F,L,NC]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

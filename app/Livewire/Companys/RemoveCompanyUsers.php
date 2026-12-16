@@ -12,6 +12,8 @@ use Livewire\Component;
 
 class RemoveCompanyUsers extends Component
 {
+    use \App\Livewire\Concerns\AdminOnly;
+
     public $company;
 
     public $userid;

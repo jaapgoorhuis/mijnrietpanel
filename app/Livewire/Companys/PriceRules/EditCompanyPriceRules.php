@@ -39,11 +39,35 @@ class EditCompanyPriceRules extends Component
     public $rietpanel_panel_price;
     public $company;
 
+    // Admin mag elke bedrijfsprijsregel aanpassen, een reseller alleen die van het eigen bedrijf.
+    // Draait bij het openen én opnieuw bij het opslaan.
+    protected function authorizeRule(): void
+    {
+        $user = auth()->user();
+        $rule = \App\Models\PriceRules::find($this->priceRuleId);
+
+        abort_unless($user && $rule && (int) $rule->company_id === (int) $this->companyId, 403);
+
+        if ($user->is_admin) {
+            return;
+        }
+
+        abort_unless(
+            (int) $rule->company_id > 0
+            && (int) $rule->company_id === (int) $user->bedrijf_id
+            && $user->companys?->is_reseller
+            && ! $user->is_architect
+            && ! $user->is_production_employee,
+            403
+        );
+    }
+
     public function mount($id, $slug) {
 
 
         $this->companyId = $slug;
         $this->priceRuleId = $id;
+        $this->authorizeRule();
 
         $this->priceRule = \App\Models\PriceRules::where('id', $id)->first();
         $this->panel_types = PanelType::get();
@@ -98,6 +122,7 @@ class EditCompanyPriceRules extends Component
     }
 
     public function updatePriceRule() {
+        $this->authorizeRule();
 
         $this->validate($this->rules());
 

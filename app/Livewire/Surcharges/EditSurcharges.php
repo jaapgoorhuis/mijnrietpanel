@@ -15,6 +15,8 @@ use Livewire\Component;
 
 class EditSurcharges extends Component
 {
+    use \App\Livewire\Concerns\AdminOnly;
+
     public $condition;
     public $rule;
     public $number;

@@ -17,6 +17,8 @@ use function Spatie\LaravelPdf\Support\pdf;
 
 class CreateCompanyUsers extends Component
 {
+    use \App\Livewire\Concerns\AdminOnly;
+
     public $users;
     public $lang = 'nl';
     public $company_id;

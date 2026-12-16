@@ -14,6 +14,8 @@ use function Spatie\LaravelPdf\Support\pdf;
 
 class EditCompanys extends Component
 {
+    use \App\Livewire\Concerns\AdminOnly;
+
     public $company;
     public $architect_bureau;
 

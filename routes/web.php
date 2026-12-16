@@ -20,18 +20,21 @@ Route::get('/2fa/setup', [TwoFactorSetupController::class, 'show'])
     ->name('2fa.setup');
 
 Route::post('/2fa/setup', [TwoFactorSetupController::class, 'store'])
+    ->middleware('throttle:5,1')
     ->name('2fa.setup.store');
 
 Route::get('/2fa', [TwoFactorController::class, 'show'])
     ->name('2fa.verify');
 
 Route::post('/2fa', [TwoFactorController::class, 'verify'])
+    ->middleware('throttle:5,1')
     ->name('2fa.verify.post');
 
 Route::get('/2fa', [TwoFactorController::class, 'show'])
     ->name('2fa.verify');
 
 Route::post('/2fa', [TwoFactorController::class, 'verify'])
+    ->middleware('throttle:5,1')
     ->name('2fa.verify.post');
 
 Route::get('/dashboard', function () {
