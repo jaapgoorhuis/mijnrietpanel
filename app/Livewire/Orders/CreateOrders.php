@@ -626,6 +626,11 @@ class CreateOrders extends Component
         $this->expectedRenders = count($this->orderLines);
         $this->orderId = $order->id;
 
+        // Zie config/panel.php: render_images_enabled
+        if (! config('panel.render_images_enabled')) {
+            return $this->finishOrder();
+        }
+
         $this->dispatch('capture-panel-renders');
 
 

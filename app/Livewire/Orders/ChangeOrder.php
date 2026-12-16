@@ -666,6 +666,11 @@ class ChangeOrder extends Component
             $order->load(['orderLines.waterstops', 'user', 'orderRules', 'surcharges']);
         }
 
+        // Zie config/panel.php: render_images_enabled
+        if (! config('panel.render_images_enabled')) {
+            return $this->finishUpdate();
+        }
+
         $this->dispatch('capture-panel-renders');
 
 

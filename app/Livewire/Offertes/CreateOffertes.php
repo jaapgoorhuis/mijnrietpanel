@@ -657,6 +657,11 @@ class CreateOffertes extends Component
         $this->expectedRenders = count($this->offerteLines);
         $this->offerteId = $offerte->id;
 
+        // Zie config/panel.php: render_images_enabled
+        if (! config('panel.render_images_enabled')) {
+            return $this->finishOfferte();
+        }
+
         $this->dispatch('capture-panel-renders');
 
 

@@ -712,6 +712,11 @@ use Barryvdh\DomPDF\Facade\Pdf;
             'showWaterstop' => $showWaterstop,
         ])->save(public_path('/storage/offertes/offerte-' . $offerte->offerte_id . '.pdf'));
 
+        // Zie config/panel.php: render_images_enabled
+        if (! config('panel.render_images_enabled')) {
+            return $this->finishUpdate();
+        }
+
         $this->dispatch('capture-panel-renders');
     }
 
